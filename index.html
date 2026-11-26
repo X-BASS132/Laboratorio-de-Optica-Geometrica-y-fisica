@@ -139,78 +139,73 @@
       border: 1px solid rgba(2, 132, 199, 0.25);
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
+    .guide-chip.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.18));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #38bdf8;
+    }
+    body.theme-light .guide-chip.active {
+      background: linear-gradient(135deg, #e0f2fe, #e0e7ff);
+      border-color: #0284c7;
+      color: #0369a1;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- BARRA SUPERIOR COMPACTA GLASSMORPHISM -->
   <header class="panel-surface border-b px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30 shadow-sm">
-    <!-- Identidad -->
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
-        <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2C8 7 8 17 12 22C16 17 16 7 12 2Z" fill="rgba(56, 189, 248, 0.25)" />
-          <line x1="2" y1="12" x2="22" y2="12" stroke-dasharray="2 2" />
-        </svg>
-      </div>
-      <div>
-        <h1 class="text-xs sm:text-sm font-bold tracking-tight flex items-center gap-2">
-          <span class="bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">
-            Óptica Geométrica &amp; Física 2D
-          </span>
-          <span id="badge-physics-engine" class="hidden md:inline-block text-[10px] font-mono-tech px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 shadow-inner">
-            Lente Delgada (Ideal)
-          </span>
-        </h1>
-      </div>
-    </div>
-
-    <!-- Controles Rápidos Centrales -->
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <!-- Selector de Sistema Óptico -->
-      <div class="flex items-center gap-1.5 card-surface border rounded-xl px-2.5 py-1.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-theme hidden sm:inline">Sistema:</span>
-        <select id="select-system" class="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer pr-1">
-          <option value="single" class="bg-slate-900 text-white">Lente Única (Libre)</option>
-          <option value="eye-normal" class="bg-slate-900 text-white">Ojo Humano (Normal)</option>
-          <option value="eye-myopia" class="bg-slate-900 text-white">Ojo Miope + Corrección</option>
-          <option value="eye-hyperopia" class="bg-slate-900 text-white">Ojo Hipermétrope + Corrección</option>
-          <option value="telescope" class="bg-slate-900 text-white">Telescopio Astronómico</option>
-          <option value="microscope" class="bg-slate-900 text-white">Microscopio Compuesto</option>
+      <div class="card-surface border rounded-xl px-2.5 py-1 flex items-center gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-theme">Sistema</span>
+        <select id="select-system" class="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer">
+          <option value="single">Lente Única</option>
+          <option value="eye-normal">Ojo Humano (Normal)</option>
+          <option value="eye-myopia">Ojo · Miopía</option>
+          <option value="eye-hyperopia">Ojo · Hipermetropía</option>
+          <option value="telescope">Telescopio Astronómico</option>
+          <option value="microscope">Microscopio Compuesto</option>
         </select>
       </div>
 
-      <!-- Selector Modelo Físico: Ideal vs Snell Realista -->
-      <div class="flex items-center card-surface border rounded-xl p-0.5 text-[11px] font-semibold">
-        <button id="btn-mode-ideal" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold shadow-sm transition">
+      <!-- Modelo Físico: Ideal vs Ley de Snell -->
+      <div class="card-surface border rounded-xl p-0.5 flex items-center text-[11px] font-semibold">
+        <button id="btn-mode-ideal" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold shadow-sm transition cursor-pointer">
           Ideal
         </button>
-        <button id="btn-mode-snell" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Trazado exacto con Ley de Snell y aberración esférica">
+        <button id="btn-mode-snell" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition cursor-pointer">
           Snell Realista
         </button>
       </div>
 
-      <!-- Selector Luz: Monocromática vs Blanca (Dispersión Cromática) -->
-      <button id="btn-dispersion" class="card-surface border rounded-xl px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 hover:border-cyan-400/60 transition" title="Activar dispersión cromática (aberración de color)">
-        <span id="dot-light" class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+      <span id="badge-physics-engine" class="hidden md:inline-flex text-[11px] font-mono-tech px-2.5 py-1 rounded-full card-surface border text-cyan-400">
+        Lente Delgada (Ideal)
+      </span>
+
+      <!-- Luz Monocromática vs Luz Blanca (Dispersión) -->
+      <button id="btn-dispersion" class="card-surface border rounded-xl px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 hover:border-cyan-400/60 transition cursor-pointer" title="Alternar Luz Monocromática / Luz Blanca (Aberración Cromática)">
+        <span id="dot-light" class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span>
         <span id="label-light">Luz Mono</span>
       </button>
+    </div>
 
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <!-- Herramientas de Laboratorio -->
-      <div class="flex items-center card-surface border rounded-xl p-0.5 text-[11px] font-medium">
-        <button id="tool-screen" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Pantalla de proyección móvil">
+      <div class="card-surface border rounded-xl p-0.5 flex items-center text-[11px] font-semibold">
+        <button id="tool-screen" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition cursor-pointer" title="Pantalla de proyección móvil">
           Pantalla
         </button>
-        <button id="tool-ruler" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Regla graduada móvil">
+        <button id="tool-ruler" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition cursor-pointer" title="Regla graduada en cm">
           Regla
         </button>
-        <button id="tool-protractor" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Transportador de ángulos">
-          Ángulos
+        <button id="tool-protractor" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition cursor-pointer" title="Transportador de ángulos">
+          Transportador
         </button>
       </div>
 
-      <!-- Tema Oscuro / Pizarra de Clase -->
-      <button id="btn-theme" class="card-surface border rounded-xl p-1.5 hover:border-cyan-400/60 transition" title="Alternar Laboratorio Oscuro / Pizarra Blanca de Clase">
+      <!-- Tema Oscuro / Pizarra Blanca de Clase -->
+      <button id="btn-theme" class="card-surface border rounded-xl p-1.5 hover:border-cyan-400/60 transition cursor-pointer" title="Alternar Laboratorio Oscuro / Pizarra Blanca de Clase">
         <svg id="icon-sun" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
         </svg>
@@ -219,12 +214,76 @@
         </svg>
       </button>
 
+      <!-- Botón Cómo Funciona / Guía de Cada Elemento -->
+      <button id="btn-guide" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-cyan-400/20 via-sky-400/20 to-indigo-400/20 border border-cyan-400/50 text-cyan-300 hover:from-cyan-400/30 hover:to-indigo-400/30 hover:shadow-[0_0_16px_rgba(56,189,248,0.28)] flex items-center gap-1.5 transition cursor-pointer" title="Descubre cómo funciona el simulador y la función de cada elemento">
+        <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span>Cómo funciona</span>
+      </button>
+
       <!-- Botón Colapsar Panel Lateral -->
       <button id="btn-toggle-sidebar" class="card-surface border rounded-xl px-2.5 py-1.5 text-[11px] font-semibold hover:border-cyan-400/60 transition lg:hidden">
         Panel
       </button>
     </div>
   </header>
+
+  <!-- MODAL MODERNO: CÓMO FUNCIONA & FUNCIÓN DE CADA ELEMENTO -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-md">
+    <div id="guide-card" class="panel-surface border rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Encabezado del Modal -->
+      <div class="px-5 py-4 border-b flex items-center justify-between gap-3" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-indigo-500/25 border border-cyan-400/40 flex items-center justify-center text-cyan-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">
+              Guía Interactiva del Laboratorio Óptico
+            </h2>
+            <p class="text-[11px] text-muted-theme">Aprende cómo funciona la simulación y qué hace cada elemento</p>
+          </div>
+        </div>
+        <button id="btn-close-guide" class="card-surface border rounded-xl p-2 text-muted-theme hover:text-cyan-400 transition cursor-pointer" aria-label="Cerrar guía">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filtros de Categoría -->
+      <div class="px-5 py-3 border-b flex flex-wrap items-center gap-1.5" style="border-color: var(--border-subtle);">
+        <button data-guide-filter="overview" class="guide-chip active px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer">
+          Cómo funciona
+        </button>
+        <button data-guide-filter="cardinals" class="guide-chip px-3 py-1.5 rounded-xl border border-transparent text-xs font-semibold text-muted-theme hover:text-cyan-400 transition cursor-pointer">
+          Puntos y Eje
+        </button>
+        <button data-guide-filter="physics" class="guide-chip px-3 py-1.5 rounded-xl border border-transparent text-xs font-semibold text-muted-theme hover:text-cyan-400 transition cursor-pointer">
+          Modos y Física
+        </button>
+        <button data-guide-filter="tools" class="guide-chip px-3 py-1.5 rounded-xl border border-transparent text-xs font-semibold text-muted-theme hover:text-cyan-400 transition cursor-pointer">
+          Sistemas y Herramientas
+        </button>
+      </div>
+
+      <!-- Cuerpo Scrolleable de la Guía -->
+      <div id="guide-body" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <!-- Se genera dinámicamente según el filtro activo -->
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="px-5 py-3 border-t flex items-center justify-between gap-2 text-[11px] text-muted-theme" style="border-color: var(--border-subtle);">
+        <span>Consejo: puedes arrastrar directamente sobre el banco óptico en cualquier momento.</span>
+        <button id="btn-got-it" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold hover:brightness-110 transition cursor-pointer">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- CONTENEDOR PRINCIPAL -->
   <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
@@ -2568,6 +2627,126 @@
         state.panY = 0;
         ui.labelZoom.textContent = '100%';
         render();
+      });
+
+      // --- MODAL MODERNO: CÓMO FUNCIONA & FUNCIÓN DE CADA ELEMENTO ---
+      const guideModal = $('guide-modal');
+      const guideBody = $('guide-body');
+      let activeGuideTab = 'overview';
+
+      const guideSections = {
+        overview: {
+          introTitle: '¿Cómo funciona este Laboratorio de Óptica 2D?',
+          introText: 'El simulador reproduce en tiempo real cómo viaja y se refracta la luz desde un objeto luminoso (flecha ámbar) a través de lentes en un banco óptico graduado en centímetros. Puedes manipular los elementos con el ratón o el dedo y ver al instante cómo cambia la imagen, su aumento y las ecuaciones físicas.',
+          steps: [
+            { badge: '01 · Manipula', title: 'Arrastra en el lienzo', desc: 'Toma la punta del objeto para cambiar distancia (dₒ) y altura (hₒ), o arrastra el centro óptico (O), focos (F/F′) y centros de curvatura (C₁/C₂).' },
+            { badge: '02 · Compara', title: 'Alterna Ideal vs. Snell', desc: 'Pasa de la aproximación paraxial ideal al trazado exacto por Ley de Snell en ambas caras curvas para observar aberración esférica y dispersión cromática.' },
+            { badge: '03 · Mide', title: 'Usa instrumentos y telemetría', desc: 'Activa la pantalla móvil, regla o transportador, o consulta el panel lateral para leer focal, distancia imagen, aumento y despejes paso a paso.' }
+          ]
+        },
+        cardinals: {
+          introTitle: 'Función del Eje Principal y Puntos Cardinales',
+          introText: 'Cada marcador sobre el banco óptico representa una referencia geométrica clave de la óptica paraxial y de la forma física de la lente.',
+          items: [
+            { tag: 'Eje Principal', color: 'text-slate-300', role: 'Línea horizontal de referencia que pasa por el centro óptico (O) y los centros de curvatura. Sirve para medir distancias horizontales (dₒ, dᵢ, f) y alturas de objeto e imagen.' },
+            { tag: 'O · Centro Óptico', color: 'text-cyan-400', role: 'Punto central de la lente. Un rayo ideal que pasa por O continúa sin desviarse. Arrastrarlo desplaza toda la lente a lo largo del banco óptico.' },
+            { tag: 'F y F′ · Focos', color: 'text-rose-400', role: 'Puntos donde convergen (o parecen divergir) los rayos paralelos al eje principal. Arrastrarlos modifica simétricamente la distancia focal efectiva de la lente.' },
+            { tag: 'C₁ y C₂ · Centros de Curvatura', color: 'text-violet-400', role: 'Centros de las esferas que forman la cara izquierda (R₁) y derecha (R₂) de la lente. Al moverlos cambia el radio de curvatura y el perfil de la lente.' },
+            { tag: 'Objeto e Imagen', color: 'text-amber-400', role: 'El objeto (ámbar) emite los rayos incidentes. La imagen (verde si es real, celeste/violeta si es virtual) muestra dónde se concentran o prolongan los rayos refractados.' }
+          ]
+        },
+        physics: {
+          introTitle: 'Función de los Controles Físicos y de Geometría',
+          introText: 'Ajusta el comportamiento físico de la luz, la composición de los medios y la curvatura de cada superficie.',
+          items: [
+            { tag: 'Ideal / Snell Realista', color: 'text-cyan-400', role: 'El modo Ideal aplica la fórmula de lente delgada sin aberraciones. Snell Realista calcula las intersecciones y refracciones reales (n₁ sen θ₁ = n₂ sen θ₂) en ambas caras esféricas.' },
+            { tag: 'Luz Mono / Luz Blanca', color: 'text-amber-400', role: 'Activa la dispersión cromática separando el haz en rojo, verde y azul según su índice de refracción, evidenciando por qué cada color enfoca a distinta distancia.' },
+            { tag: 'Materiales (nₗ) y Medio (nₘ)', color: 'text-emerald-400', role: 'Aplican la Ecuación del Constructor de Lentes. Si sumerges la lente en agua o aceite, el contraste nₗ/nₘ disminuye y la distancia focal se alarga.' },
+            { tag: 'Geometría R₁ / R₂ y Grosor', color: 'text-violet-400', role: 'Permite crear lentes biconvexas, planoconvexas, bicóncavas o meniscos independientes y ajustar el grosor central de la lente.' },
+            { tag: 'Diafragma de Apertura', color: 'text-sky-400', role: 'Cierra o abre la entrada de luz para bloquear los rayos marginales; en modo Snell ayuda a reducir el desenfoque por aberración esférica.' }
+          ]
+        },
+        tools: {
+          introTitle: 'Sistemas Ópticos, Herramientas y Panel Lateral',
+          introText: 'Explora montajes compuestos, verifica el enfoque en pantalla y estudia las ecuaciones en tiempo real.',
+          items: [
+            { tag: 'Sistemas (Ojo, Telescopio, Microscopio)', color: 'text-cyan-400', role: 'Cambia entre lente única, ojo humano (con miopía o hipermetropía y lente correctora opcional), telescopio astronómico o microscopio compuesto.' },
+            { tag: 'Pantalla de Proyección', color: 'text-emerald-400', role: 'Pantalla arrastrable a lo largo del eje que muestra el porcentaje de nitidez y el tamaño del círculo de confusión según qué tan cerca esté del plano imagen real.' },
+            { tag: 'Regla y Transportador', color: 'text-amber-400', role: 'Instrumentos superpuestos y arrastrables sobre el lienzo para medir longitudes en centímetros y ángulos directamente en el esquema.' },
+            { tag: 'Pestaña Ecuaciones', color: 'text-indigo-400', role: 'Muestra paso a paso la sustitución numérica del Constructor de Lentes, la ecuación de Gauss y el cálculo de aumento lateral y potencia en dioptrías.' }
+          ]
+        }
+      };
+
+      function renderGuideContent(filterKey) {
+        activeGuideTab = filterKey;
+        guideModal.querySelectorAll('.guide-chip').forEach((btn) => {
+          const isActive = btn.dataset.guideFilter === filterKey;
+          btn.classList.toggle('active', isActive);
+          btn.classList.toggle('border-transparent', !isActive);
+          btn.classList.toggle('text-muted-theme', !isActive);
+        });
+
+        const data = guideSections[filterKey] || guideSections.overview;
+        let html = `
+          <div class="card-surface border rounded-2xl p-4 space-y-1.5">
+            <h3 class="text-sm font-bold text-cyan-400">${data.introTitle}</h3>
+            <p class="text-xs text-muted-theme leading-relaxed">${data.introText}</p>
+          </div>
+        `;
+
+        if (data.steps) {
+          html += `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">`;
+          data.steps.forEach((s) => {
+            html += `
+              <div class="card-surface border rounded-2xl p-3.5 space-y-1.5">
+                <span class="inline-block font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">${s.badge}</span>
+                <div class="text-xs font-bold">${s.title}</div>
+                <p class="text-[11px] text-muted-theme leading-relaxed">${s.desc}</p>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        if (data.items) {
+          html += `<div class="space-y-2.5">`;
+          data.items.forEach((it) => {
+            html += `
+              <div class="card-surface border rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3.5">
+                <span class="font-mono-tech text-xs font-bold shrink-0 sm:w-44 ${it.color}">${it.tag}</span>
+                <p class="text-xs text-muted-theme leading-relaxed flex-1">${it.role}</p>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        guideBody.innerHTML = html;
+      }
+
+      function openGuide(tab = 'overview') {
+        renderGuideContent(tab);
+        guideModal.classList.remove('hidden');
+      }
+
+      function closeGuide() {
+        guideModal.classList.add('hidden');
+      }
+
+      $('btn-guide').addEventListener('click', () => openGuide(activeGuideTab));
+      $('btn-close-guide').addEventListener('click', closeGuide);
+      $('btn-got-it').addEventListener('click', closeGuide);
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) closeGuide();
+      });
+      guideModal.querySelectorAll('.guide-chip').forEach((btn) => {
+        btn.addEventListener('click', () => renderGuideContent(btn.dataset.guideFilter));
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) {
+          closeGuide();
+        }
       });
 
       function resizeCanvas() {

@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Laboratorio de Óptica Geométrica y Física 2D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    :root {
+      --bg-app: #030712;
+      --bg-panel: rgba(10, 15, 29, 0.78);
+      --bg-card: rgba(17, 24, 39, 0.58);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    body.theme-light {
+      --bg-app: #f1f5f9;
+      --bg-panel: rgba(255, 255, 255, 0.85);
+      --bg-card: rgba(248, 250, 252, 0.8);
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-glow: rgba(2, 132, 199, 0.35);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.08), transparent 35%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .panel-surface {
+      background-color: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-color: var(--border-subtle);
+    }
+    .card-surface {
+      background-color: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: var(--border-subtle);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-surface:hover {
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+    .text-muted-theme {
+      color: var(--text-muted);
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.35), rgba(139, 92, 246, 0.35));
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+      border: 2px solid #ffffff;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.95);
+    }
+    .tab-btn {
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.14));
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.12);
+    }
+    body.theme-light .tab-btn.active {
+      background: linear-gradient(135deg, #e0f2fe, #eef2ff);
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    .creator-pill {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(30, 41, 59, 0.55));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .creator-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    body.theme-light .creator-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(241, 245, 249, 0.8));
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BARRA SUPERIOR COMPACTA GLASSMORPHISM -->
+  <header class="panel-surface border-b px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30 shadow-sm">
+    <!-- Identidad -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
+        <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C8 7 8 17 12 22C16 17 16 7 12 2Z" fill="rgba(56, 189, 248, 0.25)" />
+          <line x1="2" y1="12" x2="22" y2="12" stroke-dasharray="2 2" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xs sm:text-sm font-bold tracking-tight flex items-center gap-2">
+          <span class="bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">
+            Óptica Geométrica &amp; Física 2D
+          </span>
+          <span id="badge-physics-engine" class="hidden md:inline-block text-[10px] font-mono-tech px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 shadow-inner">
+            Lente Delgada (Ideal)
+          </span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- Controles Rápidos Centrales -->
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <!-- Selector de Sistema Óptico -->
+      <div class="flex items-center gap-1.5 card-surface border rounded-xl px-2.5 py-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-theme hidden sm:inline">Sistema:</span>
+        <select id="select-system" class="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer pr-1">
+          <option value="single" class="bg-slate-900 text-white">Lente Única (Libre)</option>
+          <option value="eye-normal" class="bg-slate-900 text-white">Ojo Humano (Normal)</option>
+          <option value="eye-myopia" class="bg-slate-900 text-white">Ojo Miope + Corrección</option>
+          <option value="eye-hyperopia" class="bg-slate-900 text-white">Ojo Hipermétrope + Corrección</option>
+          <option value="telescope" class="bg-slate-900 text-white">Telescopio Astronómico</option>
+          <option value="microscope" class="bg-slate-900 text-white">Microscopio Compuesto</option>
+        </select>
+      </div>
+
+      <!-- Selector Modelo Físico: Ideal vs Snell Realista -->
+      <div class="flex items-center card-surface border rounded-xl p-0.5 text-[11px] font-semibold">
+        <button id="btn-mode-ideal" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold shadow-sm transition">
+          Ideal
+        </button>
+        <button id="btn-mode-snell" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Trazado exacto con Ley de Snell y aberración esférica">
+          Snell Realista
+        </button>
+      </div>
+
+      <!-- Selector Luz: Monocromática vs Blanca (Dispersión Cromática) -->
+      <button id="btn-dispersion" class="card-surface border rounded-xl px-3 py-1.5 text-[11px] font-semibold flex items-center gap-1.5 hover:border-cyan-400/60 transition" title="Activar dispersión cromática (aberración de color)">
+        <span id="dot-light" class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+        <span id="label-light">Luz Mono</span>
+      </button>
+
+      <!-- Herramientas de Laboratorio -->
+      <div class="flex items-center card-surface border rounded-xl p-0.5 text-[11px] font-medium">
+        <button id="tool-screen" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Pantalla de proyección móvil">
+          Pantalla
+        </button>
+        <button id="tool-ruler" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Regla graduada móvil">
+          Regla
+        </button>
+        <button id="tool-protractor" class="px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition" title="Transportador de ángulos">
+          Ángulos
+        </button>
+      </div>
+
+      <!-- Tema Oscuro / Pizarra de Clase -->
+      <button id="btn-theme" class="card-surface border rounded-xl p-1.5 hover:border-cyan-400/60 transition" title="Alternar Laboratorio Oscuro / Pizarra Blanca de Clase">
+        <svg id="icon-sun" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="icon-moon" class="w-4 h-4 text-slate-700 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+
+      <!-- Botón Colapsar Panel Lateral -->
+      <button id="btn-toggle-sidebar" class="card-surface border rounded-xl px-2.5 py-1.5 text-[11px] font-semibold hover:border-cyan-400/60 transition lg:hidden">
+        Panel
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- ÁREA DEL BANCO ÓPTICO 2D -->
+    <section class="flex-1 flex flex-col relative min-h-[450px] sm:min-h-[540px] lg:min-h-0">
+
+      <!-- Sub-barra flotante superior: Presets de Geometría / Casos Notables / Ojo -->
+      <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Chips contextuales según el sistema activo -->
+        <div id="context-chips" class="flex flex-wrap items-center gap-1 panel-surface p-1 rounded-2xl border shadow-xl pointer-events-auto">
+          <!-- Se rellena dinámicamente según el modo -->
+        </div>
+
+        <!-- Controles de Cámara (Zoom / Centrar) -->
+        <div class="flex items-center gap-1 panel-surface p-1 rounded-2xl border shadow-xl pointer-events-auto text-[11px] font-mono-tech">
+          <button id="btn-zoom-out" class="px-2.5 py-1 rounded-xl hover:bg-cyan-500/15 transition" title="Alejar">−</button>
+          <span id="label-zoom" class="px-1.5 text-muted-theme">100%</span>
+          <button id="btn-zoom-in" class="px-2.5 py-1 rounded-xl hover:bg-cyan-500/15 transition" title="Acercar">+</button>
+          <div class="w-px h-4 bg-slate-500/30 mx-0.5"></div>
+          <button id="btn-reset-view" class="px-2.5 py-1 rounded-xl text-cyan-400 hover:bg-cyan-500/15 font-sans font-semibold transition">
+            Centrar
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas 2D Interactivo -->
+      <div id="canvas-wrapper" class="flex-1 w-full h-full relative touch-none overflow-hidden">
+        <canvas id="optics-canvas" class="block w-full h-full"></canvas>
+
+        <!-- Insignia Moderna en la esquina inferior izquierda del lienzo -->
+        <a href="https://www.instagram.com/choq.yn/" target="_blank" rel="noopener noreferrer" title="Abrir Instagram @choq.yn" class="creator-pill absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-full flex items-center gap-2 cursor-pointer no-underline">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-r from-cyan-400 to-indigo-400"></span>
+          </span>
+          <span class="font-mono-tech text-[11px] font-semibold tracking-wide bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-300 bg-clip-text text-transparent">
+            ig: @choq.yn
+          </span>
+        </a>
+
+        <!-- Tooltip flotante de elemento arrastrable -->
+        <div id="hover-badge" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full panel-surface border border-cyan-400/50 text-xs font-medium text-cyan-300 shadow-xl pointer-events-none z-20">
+          Elemento
+        </div>
+      </div>
+
+      <!-- Pie del Banco Óptico: Leyenda de Rayos -->
+      <div class="panel-surface border-t px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-[11px] z-10">
+        <div id="legend-mono" class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <span class="flex items-center gap-1.5 font-medium">
+            <span class="w-3 h-0.5 bg-amber-400 rounded-full"></span> Rayo Paralelo
+          </span>
+          <span class="flex items-center gap-1.5 font-medium">
+            <span class="w-3 h-0.5 bg-emerald-400 rounded-full"></span> Centro Óptico (O)
+          </span>
+          <span class="flex items-center gap-1.5 font-medium">
+            <span class="w-3 h-0.5 bg-sky-400 rounded-full"></span> Rayo Focal (F)
+          </span>
+        </div>
+        <div id="legend-rgb" class="hidden flex-wrap items-center gap-3">
+          <span class="flex items-center gap-1.5 font-medium text-rose-400">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Rojo (λ = 656 nm)
+          </span>
+          <span class="flex items-center gap-1.5 font-medium text-emerald-400">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Verde (λ = 532 nm)
+          </span>
+          <span class="flex items-center gap-1.5 font-medium text-blue-400">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Azul (λ = 486 nm)
+          </span>
+        </div>
+        <div class="text-muted-theme hidden md:block">
+          Arrastra <b class="text-cyan-400">O</b>, <b class="text-rose-400">F/F'</b>, <b class="text-violet-400">C₁/C₂</b> o el <b class="text-amber-400">Objeto</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL LATERAL DE TELEMETRÍA Y CONTROLES -->
+    <aside id="sidebar-panel" class="w-full lg:w-[375px] xl:w-[405px] panel-surface border-t lg:border-t-0 lg:border-l flex flex-col max-h-[55vh] lg:max-h-none z-20 shadow-2xl">
+      
+      <!-- Navegación por Pestañas -->
+      <div class="p-2.5 border-b flex items-center gap-1.5" style="border-color: var(--border-subtle);">
+        <button data-tab="tab-physics" class="tab-btn active flex-1 py-1.5 px-2 rounded-xl border border-transparent text-xs font-semibold">
+          Física &amp; Medios
+        </button>
+        <button data-tab="tab-geometry" class="tab-btn flex-1 py-1.5 px-2 rounded-xl border border-transparent text-xs font-semibold text-muted-theme">
+          Geometría R₁/R₂
+        </button>
+        <button data-tab="tab-equations" class="tab-btn flex-1 py-1.5 px-2 rounded-xl border border-transparent text-xs font-semibold text-muted-theme">
+          Ecuaciones
+        </button>
+      </div>
+
+      <!-- Contenido Scrolleable -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+
+        <!-- TARJETA DE DIAGNÓSTICO EN TIEMPO REAL -->
+        <div class="card-surface border rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-muted-theme">Diagnóstico de Imagen</span>
+            <span id="badge-image-type" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Real · Invertida
+            </span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-center font-mono-tech">
+            <div class="panel-surface border rounded-xl p-1.5">
+              <div class="text-[9px] text-muted-theme font-sans uppercase">Foco f</div>
+              <div id="val-f" class="text-xs font-bold text-rose-400 mt-0.5">+10.0</div>
+            </div>
+            <div class="panel-surface border rounded-xl p-1.5">
+              <div class="text-[9px] text-muted-theme font-sans uppercase">Obj dₒ</div>
+              <div id="val-do" class="text-xs font-bold text-amber-400 mt-0.5">26.0</div>
+            </div>
+            <div class="panel-surface border rounded-xl p-1.5">
+              <div class="text-[9px] text-muted-theme font-sans uppercase">Img dᵢ</div>
+              <div id="val-di" class="text-xs font-bold text-emerald-400 mt-0.5">+16.3</div>
+            </div>
+            <div class="panel-surface border rounded-xl p-1.5">
+              <div class="text-[9px] text-muted-theme font-sans uppercase">Aum. m</div>
+              <div id="val-mag" class="text-xs font-bold text-cyan-400 mt-0.5">-0.63×</div>
+            </div>
+          </div>
+
+          <p id="stat-explanation" class="text-[11px] text-muted-theme leading-relaxed">
+            Los rayos refractados convergen físicamente formando una imagen real proyectable detrás de la lente.
+          </p>
+        </div>
+
+        <!-- PESTAÑA 1: FÍSICA, MATERIALES Y CAPAS -->
+        <div id="tab-physics" class="tab-content space-y-4">
+          
+          <!-- Control Específico para Ojo Humano (solo visible en modos ojo) -->
+          <div id="eye-controls-box" class="hidden card-surface border border-cyan-500/40 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-cyan-400">Simulador Ocular y Corrección</span>
+              <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <input id="toggle-eye-glasses" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+                <span>Lente Correctora</span>
+              </label>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Acomodación del Cristalino (fₒⱼₒ)</span>
+                <span id="label-eye-focal" class="font-mono-tech text-cyan-400">17.0 cm</span>
+              </div>
+              <input id="slider-eye-focal" type="range" min="11" max="24" step="0.2" value="17" class="w-full" />
+            </div>
+            <div id="eye-retina-status" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Enfoque nítido sobre la retina
+            </div>
+          </div>
+
+          <!-- Selector de Material de la Lente -->
+          <div class="card-surface border rounded-xl p-3 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted-theme">Medios Ópticos (Constructor de Lentes)</h3>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-muted-theme mb-1">Material Lente (nₗ)</label>
+                <select id="select-material" class="w-full panel-surface border rounded-lg px-2 py-1.5 text-xs font-medium focus:outline-none">
+                  <option value="1.333">Agua (1.33)</option>
+                  <option value="1.490">Acrílico PMMA (1.49)</option>
+                  <option value="1.520" selected>Vidrio Crown (1.52)</option>
+                  <option value="1.586">Policarbonato (1.59)</option>
+                  <option value="1.650">Vidrio Flint (1.65)</option>
+                  <option value="2.417">Diamante (2.42)</option>
+                  <option value="custom">Personalizado...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-muted-theme mb-1">Medio Exterior (nₘ)</label>
+                <select id="select-medium" class="w-full panel-surface border rounded-lg px-2 py-1.5 text-xs font-medium focus:outline-none">
+                  <option value="1.000" selected>Aire (1.00)</option>
+                  <option value="1.333">Agua (1.33)</option>
+                  <option value="1.470">Aceite Inmersión (1.47)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Índice de refracción nₗ</span>
+                <span id="label-nl" class="font-mono-tech text-cyan-400">1.520</span>
+              </div>
+              <input id="slider-nl" type="range" min="1.10" max="2.50" step="0.01" value="1.52" class="w-full" />
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1 border-t" style="border-color: var(--border-subtle);">
+              <span class="text-muted-theme">Índice relativo (nₗ / nₘ):</span>
+              <span id="val-nrel" class="font-mono-tech font-semibold text-cyan-400">1.520</span>
+            </div>
+          </div>
+
+          <!-- Posición Objeto y Diafragma de Apertura -->
+          <div class="card-surface border rounded-xl p-3 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted-theme">Fuente y Apertura</h3>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Distancia Objeto (dₒ)</span>
+                <span id="label-do" class="font-mono-tech text-amber-400">26.0 cm</span>
+              </div>
+              <input id="slider-do" type="range" min="1" max="45" step="0.5" value="26" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Diafragma de Apertura</span>
+                <span id="label-aperture" class="font-mono-tech text-cyan-400">100% (f/1.0)</span>
+              </div>
+              <input id="slider-aperture" type="range" min="20" max="100" step="5" value="100" class="w-full" />
+              <p class="text-[10px] text-muted-theme mt-1">
+                Cierra el diafragma en <b>Modo Snell Realista</b> para bloquear rayos marginales y reducir la aberración esférica.
+              </p>
+            </div>
+          </div>
+
+          <!-- Capas Visuales -->
+          <div class="card-surface border rounded-xl p-3 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted-theme mb-1">Capas del Banco Óptico</h3>
+
+            <label class="flex items-center justify-between py-1 cursor-pointer text-xs">
+              <span>3 Rayos principales</span>
+              <input id="toggle-principal" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer text-xs">
+              <span>Haz de luz completo (abanico)</span>
+              <input id="toggle-beam" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer text-xs">
+              <span>Prolongaciones virtuales y normales</span>
+              <input id="toggle-virtual" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer text-xs">
+              <span>Cuadrícula milimetrada y regla</span>
+              <input id="toggle-grid" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer text-xs">
+              <span>Etiquetas (O, F, F', C₁, C₂)</span>
+              <input id="toggle-labels" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+            </label>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: GEOMETRÍA R1, R2 Y FORMA DE LENTE -->
+        <div id="tab-geometry" class="tab-content hidden space-y-4">
+          <div class="card-surface border rounded-xl p-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-muted-theme">Perfiles de Lente</h3>
+              <span id="badge-lens-shape" class="text-[11px] font-semibold text-cyan-400">Biconvexa Simétrica</span>
+            </div>
+
+            <!-- Botones rápidos de formas ópticas clásicas -->
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+              <button data-shape="biconvex" class="shape-btn panel-surface border rounded-lg py-1.5 px-2 hover:border-cyan-400 transition">Biconvexa</button>
+              <button data-shape="planoconvex" class="shape-btn panel-surface border rounded-lg py-1.5 px-2 hover:border-cyan-400 transition">Planoconvexa</button>
+              <button data-shape="meniscus-conv" class="shape-btn panel-surface border rounded-lg py-1.5 px-2 hover:border-cyan-400 transition">Menisco (+)</button>
+              <button data-shape="biconcave" class="shape-btn panel-surface border rounded-lg py-1.5 px-2 hover:border-cyan-400 transition">Bicóncava</button>
+              <button data-shape="planoconcave" class="shape-btn panel-surface border rounded-lg py-1.5 px-2 hover:border-cyan-400 transition">Planocóncava</button>
+              <button data-shape="meniscus-div" class="shape-btn panel-surface border rounded-lg py-1.5 px-2 hover:border-cyan-400 transition">Menisco (−)</button>
+            </div>
+
+            <!-- Radio Cara Izquierda R1 -->
+            <div class="pt-2 border-t" style="border-color: var(--border-subtle);">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Curvatura Cara 1 (1/R₁)</span>
+                <span id="label-r1" class="font-mono-tech text-violet-400">R₁ = +10.4 cm</span>
+              </div>
+              <input id="slider-c1" type="range" min="-0.18" max="0.18" step="0.005" value="0.096" class="w-full" />
+              <div class="flex justify-between text-[10px] text-muted-theme mt-0.5">
+                <span>Cóncava (−)</span>
+                <span>Plana (∞)</span>
+                <span>Convexa (+)</span>
+              </div>
+            </div>
+
+            <!-- Radio Cara Derecha R2 -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Curvatura Cara 2 (1/R₂)</span>
+                <span id="label-r2" class="font-mono-tech text-violet-400">R₂ = −10.4 cm</span>
+              </div>
+              <input id="slider-c2" type="range" min="-0.18" max="0.18" step="0.005" value="-0.096" class="w-full" />
+              <div class="flex justify-between text-[10px] text-muted-theme mt-0.5">
+                <span>Convexa (−)</span>
+                <span>Plana (∞)</span>
+                <span>Cóncava (+)</span>
+              </div>
+            </div>
+
+            <!-- Grosor Central de la Lente -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Grosor Central (d)</span>
+                <span id="label-thickness" class="font-mono-tech text-cyan-400">2.4 cm</span>
+              </div>
+              <input id="slider-thickness" type="range" min="0.8" max="6.0" step="0.2" value="2.4" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Control de Segunda Lente (visible en Telescopio / Microscopio) -->
+          <div id="lens2-controls-box" class="hidden card-surface border border-cyan-500/40 rounded-xl p-3 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Segunda Lente (Ocular)</h3>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Separación entre lentes (L)</span>
+                <span id="label-lens-sep" class="font-mono-tech text-cyan-400">22.0 cm</span>
+              </div>
+              <input id="slider-lens-sep" type="range" min="8" max="42" step="0.5" value="22" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-muted-theme">Focal del Ocular (f₂)</span>
+                <span id="label-f2" class="font-mono-tech text-rose-400">+6.0 cm</span>
+              </div>
+              <input id="slider-f2" type="range" min="-15" max="15" step="0.5" value="6" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 3: ECUACIONES PASO A PASO EN VIVO -->
+        <div id="tab-equations" class="tab-content hidden space-y-3 font-mono-tech text-xs">
+          
+          <!-- Paso 1: Constructor de Lentes -->
+          <div class="card-surface border rounded-xl p-3 space-y-1.5">
+            <div class="font-sans text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+              1. Ecuación del Constructor de Lentes
+            </div>
+            <div class="text-[11px] text-muted-theme">
+              1/f = (nₗ/nₘ − 1) · (1/R₁ − 1/R₂)
+            </div>
+            <div id="eq-step-1" class="panel-surface border rounded-lg p-2 text-[11px] leading-relaxed overflow-x-auto">
+              <!-- Rellenado dinámico -->
+            </div>
+          </div>
+
+          <!-- Paso 2: Ecuación de Gauss -->
+          <div class="card-surface border rounded-xl p-3 space-y-1.5">
+            <div class="font-sans text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+              2. Ecuación de Lentes Delgadas (Gauss)
+            </div>
+            <div class="text-[11px] text-muted-theme">
+              1/f = 1/dₒ + 1/dᵢ  ⇒  dᵢ = (f · dₒ) / (dₒ − f)
+            </div>
+            <div id="eq-step-2" class="panel-surface border rounded-lg p-2 text-[11px] leading-relaxed overflow-x-auto">
+              <!-- Rellenado dinámico -->
+            </div>
+          </div>
+
+          <!-- Paso 3: Aumento Lateral y Potencia -->
+          <div class="card-surface border rounded-xl p-3 space-y-1.5">
+            <div class="font-sans text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              3. Aumento Lateral y Potencia Óptica
+            </div>
+            <div class="text-[11px] text-muted-theme">
+              m = hᵢ / hₒ = −dᵢ / dₒ  |  P = 1 / f(m)
+            </div>
+            <div id="eq-step-3" class="panel-surface border rounded-lg p-2 text-[11px] leading-relaxed overflow-x-auto">
+              <!-- Rellenado dinámico -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * LABORATORIO DE ÓPTICA GEOMÉTRICA Y FÍSICA 2D
+     * Motor físico unificado con soporte para:
+     * - Aproximación Paraxial (Lente Delgada Ideal)
+     * - Trazado Vectorial Exacto por Ley de Snell en 2 superficies esféricas (aberración esférica y cromática)
+     * - Ecuación del Constructor de Lentes con radios R1, R2 independientes y medios variables
+     * - Sistemas multilente (Ojo humano + corrección, Telescopio, Microscopio)
+     * - Herramientas interactivas: Pantalla de proyección con círculo de confusión, Regla y Transportador.
+     */
+    (function () {
+      const canvas = document.getElementById('optics-canvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvas-wrapper');
+      const hoverBadge = document.getElementById('hover-badge');
+
+      // Estado central de la simulación (unidades físicas en cm)
+      const state = {
+        theme: 'dark',              // 'dark' | 'light'
+        systemMode: 'single',       // 'single' | 'eye-normal' | 'eye-myopia' | 'eye-hyperopia' | 'telescope' | 'microscope'
+        physicsMode: 'ideal',       // 'ideal' | 'snell'
+        dispersion: false,          // Luz blanca RGB vs monocromática
+
+        // Parámetros Lente 1 (Principal)
+        lens1X: 0,
+        c1: 0.096,                  // Curvatura cara izquierda (1/R1 en cm^-1). + convexa hacia izq
+        c2: -0.096,                 // Curvatura cara derecha (1/R2 en cm^-1). - convexa hacia der
+        thickness: 2.4,             // Grosor central en cm
+        nLens: 1.52,                // Índice de refracción de la lente
+        nMedium: 1.00,              // Índice del medio exterior
+        aperturePct: 100,           // Apertura del diafragma (20% a 100%)
+        maxAperture: 13.0,          // Semi-altura máxima en cm
+
+        // Objeto luminoso
+        objDist: 26.0,              // Distancia desde Lente 1 hacia la izquierda (cm)
+        objHeight: 5.5,             // Altura en cm
+
+        // Lente 2 (Ocular para Telescopio / Microscopio, o Cristalino en modo Ojo)
+        lens2Sep: 22.0,             // Separación entre Lente 1 y Lente 2 (cm)
+        f2: 6.0,                    // Distancia focal de Lente 2 (cm)
+        eyeGlassesActive: true,     // Lente correctora delante del ojo
+        eyeRetinaDist: 17.0,        // Longitud axial del globo ocular (cm)
+        eyeFocal: 17.0,             // Focal del cristalino
+
+        // Herramientas de laboratorio
+        showScreen: false,
+        screenX: 16.3,              // Posición X de la pantalla de proyección (cm)
+        showRuler: false,
+        ruler: { x: -18, y: -11, length: 30, angle: 0 },
+        showProtractor: false,
+        protractor: { x: 0, y: 0, radius: 7.5 },
+
+        // Capas visuales
+        showPrincipal: true,
+        showBeam: true,
+        showVirtual: true,
+        showGrid: true,
+        showLabels: true,
+
+        // Cámara y navegación
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        basePxPerCm: 15,
+
+        // Interacción
+        dragging: null,
+        dragOffset: { x: 0, y: 0 },
+        hovered: null
+      };
+
+      // Referencias DOM rápidas
+      const $ = (id) => document.getElementById(id);
+      const ui = {
+        selectSystem: $('select-system'),
+        btnIdeal: $('btn-mode-ideal'),
+        btnSnell: $('btn-mode-snell'),
+        badgeEngine: $('badge-physics-engine'),
+        btnDispersion: $('btn-dispersion'),
+        dotLight: $('dot-light'),
+        labelLight: $('label-light'),
+        legendMono: $('legend-mono'),
+        legendRgb: $('legend-rgb'),
+
+        toolScreen: $('tool-screen'),
+        toolRuler: $('tool-ruler'),
+        toolProtractor: $('tool-protractor'),
+
+        btnTheme: $('btn-theme'),
+        iconSun: $('icon-sun'),
+        iconMoon: $('icon-moon'),
+        btnSidebar: $('btn-toggle-sidebar'),
+        sidebar: $('sidebar-panel'),
+
+        contextChips: $('context-chips'),
+        btnZoomIn: $('btn-zoom-in'),
+        btnZoomOut: $('btn-zoom-out'),
+        labelZoom: $('label-zoom'),
+        btnResetView: $('btn-reset-view'),
+
+        // Diagnóstico y telemetría
+        badgeImageType: $('badge-image-type'),
+        valF: $('val-f'),
+        valDo: $('val-do'),
+        valDi: $('val-di'),
+        valMag: $('val-mag'),
+        statExplanation: $('stat-explanation'),
+
+        // Controles Ojo y Lente 2
+        eyeBox: $('eye-controls-box'),
+        toggleEyeGlasses: $('toggle-eye-glasses'),
+        sliderEyeFocal: $('slider-eye-focal'),
+        labelEyeFocal: $('label-eye-focal'),
+        eyeRetinaStatus: $('eye-retina-status'),
+        lens2Box: $('lens2-controls-box'),
+        sliderLensSep: $('slider-lens-sep'),
+        labelLensSep: $('label-lens-sep'),
+        sliderF2: $('slider-f2'),
+        labelF2: $('label-f2'),
+
+        // Materiales y fuente
+        selectMaterial: $('select-material'),
+        selectMedium: $('select-medium'),
+        sliderNl: $('slider-nl'),
+        labelNl: $('label-nl'),
+        valNrel: $('val-nrel'),
+        sliderDo: $('slider-do'),
+        labelDo: $('label-do'),
+        sliderAperture: $('slider-aperture'),
+        labelAperture: $('label-aperture'),
+
+        // Geometría R1/R2
+        badgeLensShape: $('badge-lens-shape'),
+        sliderC1: $('slider-c1'),
+        sliderC2: $('slider-c2'),
+        labelR1: $('label-r1'),
+        labelR2: $('label-r2'),
+        sliderThickness: $('slider-thickness'),
+        labelThickness: $('label-thickness'),
+
+        // Ecuaciones
+        eqStep1: $('eq-step-1'),
+        eqStep2: $('eq-step-2'),
+        eqStep3: $('eq-step-3')
+      };
+
+      // --- CÁLCULOS ÓPTICOS FUNDAMENTALES ---
+
+      function getPxPerCm() {
+        return state.basePxPerCm * state.zoom;
+      }
+
+      function worldToCanvas(wx, wy) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const s = getPxPerCm();
+        return {
+          x: w / 2 + (wx + state.panX) * s,
+          y: h / 2 - (wy + state.panY) * s
+        };
+      }
+
+      function canvasToWorld(px, py) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const s = getPxPerCm();
+        return {
+          x: (px - w / 2) / s - state.panX,
+          y: (h / 2 - py) / s - state.panY
+        };
+      }
+
+      // Calcula distancia focal mediante la Ecuación del Constructor de Lentes (con opción de índice n específico para dispersión)
+      function computeFocalLength(nOverride = null) {
+        const nl = nOverride !== null ? nOverride : state.nLens;
+        const nm = state.nMedium;
+        const nRel = nl / nm;
+        const c1 = state.c1;
+        const c2 = state.c2;
+
+        // Ecuación exacta del constructor de lentes gruesas en medio nm:
+        // 1/f = (nRel - 1) * [ c1 - c2 + ((nRel - 1) * d * c1 * c2) / nRel ]
+        const thickTerm = state.physicsMode === 'snell'
+          ? ((nRel - 1) * state.thickness * c1 * c2) / nRel
+          : 0;
+        const power = (nRel - 1) * (c1 - c2 + thickTerm);
+
+        if (Math.abs(power) < 1e-4) return Infinity;
+        return 1 / power;
+      }
+
+      // Devuelve el nombre descriptivo de la forma geométrica según c1 y c2
+      function getLensShapeName(c1, c2) {
+        const eps = 0.004;
+        const f = computeFocalLength();
+        const isConv = f > 0;
+        if (Math.abs(c1) <= eps && Math.abs(c2) <= eps) return 'Lámina Plano-Paralela';
+        if (Math.abs(c1) <= eps) return c2 < 0 ? 'Planoconvexa' : 'Planocóncava';
+        if (Math.abs(c2) <= eps) return c1 > 0 ? 'Planoconvexa' : 'Planocóncava';
+        if (c1 > eps && c2 < -eps) {
+          return Math.abs(c1 + c2) < 0.01 ? 'Biconvexa Simétrica' : 'Biconvexa Asimétrica';
+        }
+        if (c1 < -eps && c2 > eps) {
+          return Math.abs(c1 + c2) < 0.01 ? 'Bicóncava Simétrica' : 'Bicóncava Asimétrica';
+        }
+        return isConv ? 'Menisco Convergente' : 'Menisco Divergente';
+      }
+
+      // Calcula la óptica paraxial completa (1 o 2 lentes)
+      function computeSystemOptics() {
+        const f1 = computeFocalLength();
+        const do1 = state.objDist;
+        const ho1 = state.objHeight;
+
+        let di1 = Infinity;
+        let m1 = Infinity;
+        let hi1 = Infinity;
+        let inf1 = false;
+
+        if (!isFinite(f1)) {
+          di1 = -do1;
+          m1 = 1;
+          hi1 = ho1;
+        } else if (Math.abs(do1 - f1) < 0.04) {
+          inf1 = true;
+        } else {
+          di1 = (f1 * do1) / (do1 - f1);
+          m1 = -di1 / do1;
+          hi1 = m1 * ho1;
+        }
+
+        const result = {
+          f1,
+          do1,
+          di1,
+          m1,
+          hi1,
+          inf1,
+          isReal1: !inf1 && di1 > 0,
+          hasLens2: false,
+          f2: state.f2,
+          do2: 0,
+          di2: Infinity,
+          m2: 1,
+          hi2: hi1,
+          totalMag: m1,
+          inf2: false,
+          isReal2: false
+        };
+
+        // Si hay segunda lente (Ojo humano o Instrumento óptico)
+        const isEye = state.systemMode.startsWith('eye-');
+        const isMulti = state.systemMode === 'telescope' || state.systemMode === 'microscope';
+
+        if (isEye || isMulti) {
+          result.hasLens2 = true;
+          const sep = isEye ? 3.2 : state.lens2Sep; // Distancia gafas -> cristalino = 3.2 cm
+          const f2 = isEye ? state.eyeFocal : state.f2;
+          result.f2 = f2;
+
+          // Si en modo ojo las gafas están desactivadas, la luz llega directa al cristalino
+          if (isEye && !state.eyeGlassesActive) {
+            const doEye = state.objDist + sep;
+            const diEye = (f2 * doEye) / (doEye - f2);
+            const mEye = -diEye / doEye;
+            result.do2 = doEye;
+            result.di2 = diEye;
+            result.m2 = mEye;
+            result.hi2 = mEye * ho1;
+            result.totalMag = mEye;
+            result.isReal2 = diEye > 0;
+          } else {
+            // Imagen 1 actúa como objeto para Lente 2: do2 = sep - di1
+            if (inf1) {
+              // Rayos paralelos entran a Lente 2 -> enfocan en f2
+              result.do2 = Infinity;
+              result.di2 = f2;
+              result.m2 = 0;
+              result.hi2 = -f2 * (ho1 / do1);
+              result.isReal2 = f2 > 0;
+            } else {
+              const do2 = sep - di1;
+              result.do2 = do2;
+              if (Math.abs(do2 - f2) < 0.04) {
+                result.inf2 = true;
+              } else {
+                const di2 = (f2 * do2) / (do2 - f2);
+                const m2 = -di2 / do2;
+                result.di2 = di2;
+                result.m2 = m2;
+                result.hi2 = m2 * hi1;
+                result.totalMag = m1 * m2;
+                result.isReal2 = di2 > 0;
+              }
+            }
+          }
+        }
+
+        return result;
+      }
+
+      // --- MOTOR DE TRAZADO EXACTO POR LEY DE SNELL EN SUPERFICIES ESFÉRICAS ---
+
+      // Intersección de rayo P + t*D (t > 0) con círculo de centro (cx, 0) y radio R
+      // facingRight: true si buscamos la intersección más a la izquierda/derecha coherente con el arco de la lente
+      function intersectRayCircle(px, py, dx, dy, cx, R, targetXApprox) {
+        const fx = px - cx;
+        const fy = py;
+        const b = 2 * (fx * dx + fy * dy);
+        const c = fx * fx + fy * fy - R * R;
+        const disc = b * b - 4 * c;
+        if (disc < 0) return null;
+
+        const sqrtD = Math.sqrt(disc);
+        const t1 = (-b - sqrtD) / 2;
+        const t2 = (-b + sqrtD) / 2;
+
+        // Elegimos la solución positiva cuya coordenada X esté más cerca del plano de la cara óptica
+        const candidates = [];
+        if (t1 > 1e-4) candidates.push({ t: t1, x: px + t1 * dx, y: py + t1 * dy });
+        if (t2 > 1e-4) candidates.push({ t: t2, x: px + t2 * dx, y: py + t2 * dy });
+        if (candidates.length === 0) return null;
+
+        candidates.sort((a, b) => Math.abs(a.x - targetXApprox) - Math.abs(b.x - targetXApprox));
+        return candidates[0];
+      }
+
+      // Ley de Snell vectorial 2D: refracta vector unitario I con normal unitaria N (apuntando contra I)
+      function refractVector2D(ix, iy, nx, ny, n1, n2) {
+        // Asegurar que N apunte hacia el medio incidente (dot(I, N) < 0)
+        let dotIN = ix * nx + iy * ny;
+        if (dotIN > 0) {
+          nx = -nx;
+          ny = -ny;
+          dotIN = -dotIN;
+        }
+        const eta = n1 / n2;
+        const k = 1 - eta * eta * (1 - dotIN * dotIN);
+        if (k < 0) {
+          // Reflexión interna total
+          return {
+            dx: ix - 2 * dotIN * nx,
+            dy: iy - 2 * dotIN * ny,
+            tir: true,
+            theta1: Math.acos(Math.min(1, Math.abs(dotIN))),
+            theta2: Math.PI / 2
+          };
+        }
+        const factor = eta * dotIN + Math.sqrt(k);
+        const rx = eta * ix - factor * nx;
+        const ry = eta * iy - factor * ny;
+        const norm = Math.hypot(rx, ry) || 1;
+        return {
+          dx: rx / norm,
+          dy: ry / norm,
+          tir: false,
+          theta1: Math.acos(Math.min(1, Math.abs(dotIN))),
+          theta2: Math.acos(Math.min(1, Math.abs((rx * nx + ry * ny) / norm)))
+        };
+      }
+
+      // Traza un rayo individual desde (x0, y0) en dirección (dx, dy) a través de Lente 1 en Modo Snell Realista
+      function traceSnellSingleLens(x0, y0, dx, dy, nLensVal) {
+        const ox = state.lens1X;
+        const dHalf = state.thickness / 2;
+        const xV1 = ox - dHalf; // Vértice izquierdo
+        const xV2 = ox + dHalf; // Vértice derecho
+        const aptLimit = state.maxAperture * (state.aperturePct / 100);
+
+        // 1. Intersección con Cara 1
+        let hit1 = null;
+        let n1x = -1, n1y = 0;
+
+        if (Math.abs(state.c1) < 1e-4) {
+          // Cara 1 plana en x = xV1
+          if (Math.abs(dx) < 1e-6) return null;
+          const t = (xV1 - x0) / dx;
+          if (t <= 0) return null;
+          hit1 = { t, x: xV1, y: y0 + t * dy };
+          n1x = -1; n1y = 0;
+        } else {
+          const R1 = 1 / state.c1;
+          const cx1 = xV1 + R1;
+          hit1 = intersectRayCircle(x0, y0, dx, dy, cx1, Math.abs(R1), xV1);
+          if (!hit1) return null;
+          // Normal apunta hacia afuera de la lente (hacia la izquierda)
+          const sign = R1 > 0 ? -1 : 1;
+          n1x = sign * (hit1.x - cx1) / Math.abs(R1);
+          n1y = sign * (hit1.y) / Math.abs(R1);
+        }
+
+        // Comprobar si el rayo es bloqueado por el diafragma o sale fuera de la lente
+        if (Math.abs(hit1.y) > aptLimit) {
+          return { blocked: true, p0: { x: x0, y: y0 }, p1: hit1 };
+        }
+
+        // Refracción en Cara 1 (nMedium -> nLensVal)
+        const ref1 = refractVector2D(dx, dy, n1x, n1y, state.nMedium, nLensVal);
+
+        // 2. Intersección con Cara 2
+        let hit2 = null;
+        let n2x = 1, n2y = 0;
+
+        if (Math.abs(state.c2) < 1e-4) {
+          // Cara 2 plana en x = xV2
+          const t = (xV2 - hit1.x) / ref1.dx;
+          if (t <= 0) return null;
+          hit2 = { t, x: xV2, y: hit1.y + t * ref1.dy };
+          n2x = 1; n2y = 0;
+        } else {
+          const R2 = 1 / state.c2;
+          const cx2 = xV2 + R2;
+          hit2 = intersectRayCircle(hit1.x, hit1.y, ref1.dx, ref1.dy, cx2, Math.abs(R2), xV2);
+          if (!hit2) return null;
+          const sign = R2 < 0 ? 1 : -1;
+          n2x = sign * (hit2.x - cx2) / Math.abs(R2);
+          n2y = sign * (hit2.y) / Math.abs(R2);
+        }
+
+        // Refracción en Cara 2 (nLensVal -> nMedium)
+        const ref2 = refractVector2D(ref1.dx, ref1.dy, n2x, n2y, nLensVal, state.nMedium);
+
+        return {
+          blocked: false,
+          p0: { x: x0, y: y0 },
+          p1: hit1,
+          p2: hit2,
+          dirOut: { dx: ref2.dx, dy: ref2.dy },
+          n1: { x: n1x, y: n1y },
+          n2: { x: n2x, y: n2y },
+          theta1: ref1.theta1,
+          theta2: ref1.theta2
+        };
+      }
+
+      // --- RENDERIZADO DEL LIENZO ---
+
+      function getPalette() {
+        if (state.theme === 'light') {
+          return {
+            bgCenter: '#ffffff',
+            bgEdge: '#f1f5f9',
+            gridSub: 'rgba(148, 163, 184, 0.18)',
+            gridMain: 'rgba(100, 116, 139, 0.22)',
+            gridMajor: 'rgba(71, 85, 105, 0.30)',
+            axis: '#334155',
+            rulerText: '#475569',
+            glassFill1: 'rgba(14, 165, 233, 0.16)',
+            glassFill2: 'rgba(56, 189, 248, 0.28)',
+            glassStroke: '#0284c7',
+            specular: 'rgba(255, 255, 255, 0.75)',
+            ray1: '#d97706',
+            ray2: '#059669',
+            ray3: '#0284c7',
+            beamIn: 'rgba(217, 119, 6, 0.12)',
+            beamOut: 'rgba(2, 132, 199, 0.14)',
+            pointBg: '#ffffff',
+            eyeWall: '#cbd5e1',
+            eyeRetina: '#e11d48'
+          };
+        }
+        return {
+          bgCenter: '#0d1526',
+          bgEdge: '#060911',
+          gridSub: 'rgba(51, 65, 85, 0.14)',
+          gridMain: 'rgba(71, 85, 105, 0.24)',
+          gridMajor: 'rgba(100, 116, 139, 0.26)',
+          axis: 'rgba(203, 213, 225, 0.65)',
+          rulerText: 'rgba(148, 163, 184, 0.78)',
+          glassFill1: 'rgba(56, 189, 248, 0.13)',
+          glassFill2: 'rgba(186, 230, 253, 0.27)',
+          glassStroke: 'rgba(125, 211, 252, 0.85)',
+          specular: 'rgba(255, 255, 255, 0.32)',
+          ray1: '#fbbf24',
+          ray2: '#34d399',
+          ray3: '#38bdf8',
+          beamIn: 'rgba(251, 191, 36, 0.08)',
+          beamOut: 'rgba(56, 189, 248, 0.095)',
+          pointBg: '#090d16',
+          eyeWall: '#334155',
+          eyeRetina: '#fb7185'
+        };
+      }
+
+      function drawGridAndAxis(pal) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const s = getPxPerCm();
+        const originPx = worldToCanvas(state.lens1X, 0);
+
+        const bg = ctx.createRadialGradient(originPx.x, originPx.y, 30, w / 2, h / 2, Math.max(w, h) * 0.8);
+        bg.addColorStop(0, pal.bgCenter);
+        bg.addColorStop(1, pal.bgEdge);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        if (state.showGrid) {
+          if (s >= 13) {
+            const sub = s / 5;
+            ctx.beginPath();
+            ctx.strokeStyle = pal.gridSub;
+            ctx.lineWidth = 0.5;
+            for (let x = ((originPx.x % sub) + sub) % sub; x < w; x += sub) {
+              ctx.moveTo(x, 0); ctx.lineTo(x, h);
+            }
+            for (let y = ((originPx.y % sub) + sub) % sub; y < h; y += sub) {
+              ctx.moveTo(0, y); ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.strokeStyle = pal.gridMain;
+          ctx.lineWidth = 1;
+          for (let x = ((originPx.x % s) + s) % s; x < w; x += s) {
+            ctx.moveTo(x, 0); ctx.lineTo(x, h);
+          }
+          for (let y = ((originPx.y % s) + s) % s; y < h; y += s) {
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+
+          const maj = s * 5;
+          ctx.beginPath();
+          ctx.strokeStyle = pal.gridMajor;
+          ctx.lineWidth = 1;
+          for (let x = ((originPx.x % maj) + maj) % maj; x < w; x += maj) {
+            ctx.moveTo(x, 0); ctx.lineTo(x, h);
+          }
+          for (let y = ((originPx.y % maj) + maj) % maj; y < h; y += maj) {
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+        }
+
+        // Eje Principal
+        ctx.beginPath();
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(0, originPx.y);
+        ctx.lineTo(w, originPx.y);
+        ctx.stroke();
+
+        // Marcas numéricas en cm sobre el eje
+        if (state.showGrid) {
+          const minCm = Math.floor(-originPx.x / s) - 1;
+          const maxCm = Math.ceil((w - originPx.x) / s) + 1;
+          ctx.font = '500 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+
+          for (let cm = minCm; cm <= maxCm; cm++) {
+            if (cm === 0) continue;
+            const px = originPx.x + cm * s;
+            const isMaj = cm % 5 === 0;
+            ctx.beginPath();
+            ctx.strokeStyle = pal.rulerText;
+            ctx.lineWidth = isMaj ? 1.2 : 0.7;
+            ctx.moveTo(px, originPx.y - (isMaj ? 5 : 2.5));
+            ctx.lineTo(px, originPx.y + (isMaj ? 5 : 2.5));
+            ctx.stroke();
+
+            if (isMaj && s >= 9) {
+              ctx.fillStyle = pal.rulerText;
+              ctx.fillText(`${Math.abs(cm)}`, px, originPx.y + 8);
+            }
+          }
+        }
+      }
+
+      // Dibuja una lente con geometría exacta según c1, c2 y grosor central
+      function drawCustomLens(centerX, c1, c2, thickness, maxApt, pal, labelText = '') {
+        const s = getPxPerCm();
+        const samples = 48;
+        const leftPts = [];
+        const rightPts = [];
+
+        const dHalf = thickness / 2;
+        const xV1 = centerX - dHalf;
+        const xV2 = centerX + dHalf;
+
+        // Sagita esférica s(y) = R - sign(R)*sqrt(R^2 - y^2) ≈ 0.5 * c * y^2
+        function sagitta(c, y) {
+          if (Math.abs(c) < 1e-4) return 0;
+          const R = 1 / c;
+          const absR = Math.abs(R);
+          if (Math.abs(y) >= absR * 0.96) {
+            return Math.sign(R) * absR * 0.72;
+          }
+          return R - Math.sign(R) * Math.sqrt(R * R - y * y);
+        }
+
+        for (let i = 0; i <= samples; i++) {
+          const y = -maxApt + (2 * maxApt * i) / samples;
+          const x1 = xV1 + sagitta(c1, y);
+          const x2 = xV2 + sagitta(c2, y);
+          // Evitar que las caras se crucen en lentes muy delgadas en el borde
+          const mid = (x1 + x2) / 2;
+          const safeX1 = Math.min(x1, mid - 0.12);
+          const safeX2 = Math.max(x2, mid + 0.12);
+
+          leftPts.push(worldToCanvas(safeX1, y));
+          rightPts.push(worldToCanvas(safeX2, y));
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(leftPts[0].x, leftPts[0].y);
+        for (let i = 1; i < leftPts.length; i++) {
+          ctx.lineTo(leftPts[i].x, leftPts[i].y);
+        }
+        for (let i = rightPts.length - 1; i >= 0; i--) {
+          ctx.lineTo(rightPts[i].x, rightPts[i].y);
+        }
+        ctx.closePath();
+
+        const centerPx = worldToCanvas(centerX, 0);
+        const topPx = worldToCanvas(centerX, maxApt);
+        const botPx = worldToCanvas(centerX, -maxApt);
+
+        const grad = ctx.createLinearGradient(centerPx.x - 35, topPx.y, centerPx.x + 35, botPx.y);
+        grad.addColorStop(0, pal.glassFill2);
+        grad.addColorStop(0.5, pal.glassFill1);
+        grad.addColorStop(1, pal.glassFill2);
+
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.glassStroke;
+        ctx.stroke();
+
+        // Plano principal vertical punteado
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = pal.glassStroke;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1;
+        ctx.moveTo(centerPx.x, topPx.y - 12);
+        ctx.lineTo(centerPx.x, botPx.y + 12);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        if (state.showLabels && labelText) {
+          ctx.font = '600 11px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = pal.glassStroke;
+          ctx.fillText(labelText, centerPx.x, topPx.y - 18);
+        }
+
+        ctx.restore();
+      }
+
+      // Dibuja las hojas físicas del Diafragma de Apertura
+      function drawApertureBlades(pal) {
+        if (state.aperturePct >= 99) return;
+        const ox = state.lens1X;
+        const xBlade = ox - state.thickness / 2 - 0.7;
+        const openY = state.maxAperture * (state.aperturePct / 100);
+        const outerY = state.maxAperture + 1.8;
+
+        const topOuter = worldToCanvas(xBlade, outerY);
+        const topInner = worldToCanvas(xBlade, openY);
+        const botInner = worldToCanvas(xBlade, -openY);
+        const botOuter = worldToCanvas(xBlade, -outerY);
+
+        ctx.save();
+        ctx.strokeStyle = state.theme === 'light' ? '#334155' : '#94a3b8';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+
+        // Hoja superior
+        ctx.beginPath();
+        ctx.moveTo(topOuter.x, topOuter.y);
+        ctx.lineTo(topInner.x, topInner.y);
+        ctx.stroke();
+
+        // Hoja inferior
+        ctx.beginPath();
+        ctx.moveTo(botOuter.x, botOuter.y);
+        ctx.lineTo(botInner.x, botInner.y);
+        ctx.stroke();
+
+        // Puntas de cuchilla
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(topInner.x, topInner.y, 3.5, 0, Math.PI * 2);
+        ctx.arc(botInner.x, botInner.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Dibuja el Globo Ocular y Retina cuando está activo un modo de Ojo Humano
+      function drawEyeAnatomy(pal) {
+        if (!state.systemMode.startsWith('eye-')) return;
+
+        const lens2X = state.lens1X + 3.2; // Posición del cristalino
+        const retinaX = lens2X + state.eyeRetinaDist;
+        const centerEyeX = (lens2X + retinaX) / 2;
+        const rx = (retinaX - lens2X) / 2;
+        const ry = 10.5;
+
+        const cPx = worldToCanvas(centerEyeX, 0);
+        const s = getPxPerCm();
+
+        ctx.save();
+        // Esclerótica / Globo ocular
+        ctx.beginPath();
+        ctx.ellipse(cPx.x, cPx.y, rx * s, ry * s, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.eyeWall;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Retina (arco trasero resaltado)
+        ctx.beginPath();
+        ctx.ellipse(cPx.x, cPx.y, rx * s, ry * s, 0, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.strokeStyle = pal.eyeRetina;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Etiqueta Retina
+        const retPx = worldToCanvas(retinaX, 0);
+        if (state.showLabels) {
+          ctx.font = '700 11px "Inter", sans-serif';
+          ctx.fillStyle = pal.eyeRetina;
+          ctx.textAlign = 'left';
+          ctx.fillText('Retina', retPx.x + 10, retPx.y - 6);
+        }
+
+        // Lente cristalino del ojo
+        const cEye = 1 / (2 * (1.40 - 1) * state.eyeFocal);
+        drawCustomLens(lens2X, cEye, -cEye, 1.8, 7.5, pal, 'Cristalino');
+
+        ctx.restore();
+      }
+
+      // Flecha direccional en medio de un rayo
+      function drawRayArrow(x1, y1, x2, y2, color, t = 0.52) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        if (Math.hypot(dx, dy) < 26) return;
+        const mx = x1 + dx * t;
+        const my = y1 + dy * t;
+        const ang = Math.atan2(dy, dx);
+        const hl = 6.5;
+
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(mx + Math.cos(ang) * hl * 0.6, my + Math.sin(ang) * hl * 0.6);
+        ctx.lineTo(mx - Math.cos(ang - 0.45) * hl, my - Math.sin(ang - 0.45) * hl);
+        ctx.lineTo(mx - Math.cos(ang + 0.45) * hl, my - Math.sin(ang + 0.45) * hl);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function extendToCanvasEdge(x0, y0, vx, vy) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const norm = Math.hypot(vx, vy) || 1;
+        const maxD = Math.hypot(w, h) * 1.5;
+        return { x: x0 + (vx / norm) * maxD, y: y0 + (vy / norm) * maxD };
+      }
+
+      // Trazado de rayos completo (Ideal, Multilente, Snell Realista y Dispersión Cromática)
+      function drawAllRays(optics, pal) {
+        const ox1 = state.lens1X;
+        const objX = ox1 - state.objDist;
+        const objY = state.objHeight;
+        const tipPx = worldToCanvas(objX, objY);
+        const aptLimit = state.maxAperture * (state.aperturePct / 100);
+
+        // CASO A: MODO DISPERSIÓN CROMÁTICA (Luz Blanca -> Rojo, Verde, Azul)
+        if (state.dispersion) {
+          const bands = [
+            { name: 'R', dn: -0.035, color: 'rgba(244, 63, 94, 0.85)' },
+            { name: 'G', dn: 0.0, color: 'rgba(16, 185, 129, 0.85)' },
+            { name: 'B', dn: 0.042, color: 'rgba(59, 130, 246, 0.85)' }
+          ];
+          const numFan = 9;
+          ctx.save();
+          for (let i = 0; i < numFan; i++) {
+            const frac = (i / (numFan - 1)) * 2 - 1;
+            const targetY = frac * aptLimit * 0.92;
+            const hitPx = worldToCanvas(ox1, targetY);
+
+            // Haz blanco incidente desde el objeto hasta la lente
+            ctx.beginPath();
+            ctx.strokeStyle = state.theme === 'light' ? 'rgba(71, 85, 105, 0.35)' : 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(tipPx.x, tipPx.y);
+            ctx.lineTo(hitPx.x, hitPx.y);
+            ctx.stroke();
+
+            bands.forEach((b) => {
+              const nBand = state.nLens + b.dn;
+              if (state.physicsMode === 'snell') {
+                const vx = ox1 - objX;
+                const vy = targetY - objY;
+                const norm = Math.hypot(vx, vy) || 1;
+                const traced = traceSnellSingleLens(objX, objY, vx / norm, vy / norm, nBand);
+                if (traced && !traced.blocked) {
+                  const p1Px = worldToCanvas(traced.p1.x, traced.p1.y);
+                  const p2Px = worldToCanvas(traced.p2.x, traced.p2.y);
+                  const endPx = extendToCanvasEdge(p2Px.x, p2Px.y, traced.dirOut.dx, -traced.dirOut.dy);
+                  ctx.beginPath();
+                  ctx.strokeStyle = b.color;
+                  ctx.lineWidth = 1.4;
+                  ctx.moveTo(p1Px.x, p1Px.y);
+                  ctx.lineTo(p2Px.x, p2Px.y);
+                  ctx.lineTo(endPx.x, endPx.y);
+                  ctx.stroke();
+                }
+              } else {
+                const fBand = computeFocalLength(nBand);
+                const mIn = (targetY - objY) / state.objDist;
+                const mOut = isFinite(fBand) ? mIn - targetY / fBand : mIn;
+                const endPx = extendToCanvasEdge(hitPx.x, hitPx.y, 1, -mOut);
+                ctx.beginPath();
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = 1.4;
+                ctx.moveTo(hitPx.x, hitPx.y);
+                ctx.lineTo(endPx.x, endPx.y);
+                ctx.stroke();
+              }
+            });
+          }
+          ctx.restore();
+          return;
+        }
+
+        // CASO B: MODO SNELL REALISTA (Intersecciones esféricas exactas + aberración esférica)
+        if (state.physicsMode === 'snell' && !optics.hasLens2) {
+          const numRays = state.showBeam ? 25 : 7;
+          ctx.save();
+          for (let i = 0; i < numRays; i++) {
+            const frac = (i / (numRays - 1)) * 2 - 1;
+            const targetY = frac * state.maxAperture * 0.96;
+            const vx = ox1 - objX;
+            const vy = targetY - objY;
+            const norm = Math.hypot(vx, vy) || 1;
+
+            const traced = traceSnellSingleLens(objX, objY, vx / norm, vy / norm, state.nLens);
+            if (!traced) continue;
+
+            const p0Px = worldToCanvas(traced.p0.x, traced.p0.y);
+            const p1Px = worldToCanvas(traced.p1.x, traced.p1.y);
+
+            if (traced.blocked) {
+              // Rayo detenido por el diafragma
+              ctx.beginPath();
+              ctx.strokeStyle = 'rgba(244, 63, 94, 0.25)';
+              ctx.lineWidth = 1;
+              ctx.moveTo(p0Px.x, p0Px.y);
+              ctx.lineTo(p1Px.x, p1Px.y);
+              ctx.stroke();
+              continue;
+            }
+
+            const p2Px = worldToCanvas(traced.p2.x, traced.p2.y);
+            const endPx = extendToCanvasEdge(p2Px.x, p2Px.y, traced.dirOut.dx, -traced.dirOut.dy);
+
+            const isEdgeRay = i === 0 || i === numRays - 1 || i === Math.floor(numRays / 2);
+            ctx.beginPath();
+            ctx.strokeStyle = isEdgeRay ? pal.ray1 : pal.beamOut;
+            ctx.lineWidth = isEdgeRay ? 1.8 : 1.1;
+
+            // Incidente -> Interno en el vidrio -> Saliente
+            ctx.moveTo(p0Px.x, p0Px.y);
+            ctx.lineTo(p1Px.x, p1Px.y);
+            ctx.lineTo(p2Px.x, p2Px.y);
+            ctx.lineTo(endPx.x, endPx.y);
+            ctx.stroke();
+
+            // Dibujar normales de superficie en los rayos extremos si está activado
+            if (state.showVirtual && (i === 1 || i === numRays - 2)) {
+              const nLen = 28;
+              ctx.save();
+              ctx.setLineDash([3, 3]);
+              ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(p1Px.x - traced.n1.x * nLen, p1Px.y + traced.n1.y * nLen);
+              ctx.lineTo(p1Px.x + traced.n1.x * nLen, p1Px.y - traced.n1.y * nLen);
+              ctx.moveTo(p2Px.x - traced.n2.x * nLen, p2Px.y + traced.n2.y * nLen);
+              ctx.lineTo(p2Px.x + traced.n2.x * nLen, p2Px.y - traced.n2.y * nLen);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+          return;
+        }
+
+        // CASO C: MODO IDEAL (1 o 2 Lentes: Abanico + 3 Rayos Principales)
+        const isEye = state.systemMode.startsWith('eye-');
+        const glassesOff = isEye && !state.eyeGlassesActive;
+        const sep = isEye ? 3.2 : state.lens2Sep;
+        const ox2 = ox1 + sep;
+
+        // 1. Abanico de rayos realista
+        if (state.showBeam) {
+          const count = 21;
+          ctx.save();
+          for (let i = 0; i < count; i++) {
+            const frac = (i / (count - 1)) * 2 - 1;
+            const hitY1 = frac * aptLimit * 0.92;
+            const hitPx1 = worldToCanvas(ox1, hitY1);
+
+            ctx.beginPath();
+            ctx.strokeStyle = pal.beamIn;
+            ctx.lineWidth = 1.1;
+            ctx.moveTo(tipPx.x, tipPx.y);
+            ctx.lineTo(hitPx1.x, hitPx1.y);
+            ctx.stroke();
+
+            const mIn1 = (hitY1 - objY) / state.objDist;
+            const mOut1 = (glassesOff || !isFinite(optics.f1)) ? mIn1 : (mIn1 - hitY1 / optics.f1);
+
+            if (!optics.hasLens2) {
+              const endPx = extendToCanvasEdge(hitPx1.x, hitPx1.y, 1, -mOut1);
+              ctx.beginPath();
+              ctx.strokeStyle = pal.beamOut;
+              ctx.moveTo(hitPx1.x, hitPx1.y);
+              ctx.lineTo(endPx.x, endPx.y);
+              ctx.stroke();
+            } else {
+              // Propagar hasta Lente 2 en x = ox2
+              const hitY2 = hitY1 + mOut1 * sep;
+              const hitPx2 = worldToCanvas(ox2, hitY2);
+
+              ctx.beginPath();
+              ctx.strokeStyle = pal.beamOut;
+              ctx.moveTo(hitPx1.x, hitPx1.y);
+              ctx.lineTo(hitPx2.x, hitPx2.y);
+              ctx.stroke();
+
+              const maxApt2 = isEye ? 6.8 : 12.0;
+              if (Math.abs(hitY2) <= maxApt2) {
+                const mOut2 = isFinite(optics.f2) ? (mOut1 - hitY2 / optics.f2) : mOut1;
+                const end2Px = extendToCanvasEdge(hitPx2.x, hitPx2.y, 1, -mOut2);
+                ctx.beginPath();
+                ctx.strokeStyle = pal.beamOut;
+                ctx.moveTo(hitPx2.x, hitPx2.y);
+                ctx.lineTo(end2Px.x, end2Px.y);
+                ctx.stroke();
+              }
+            }
+          }
+          ctx.restore();
+        }
+
+        // 2. Los 3 Rayos Principales (Lente 1 y propagación a Lente 2 si existe)
+        if (!state.showPrincipal) return;
+
+        function tracePrincipalRay(hitY1, color) {
+          const hitPx1 = worldToCanvas(ox1, hitY1);
+          const mIn1 = (hitY1 - objY) / state.objDist;
+          const mOut1 = (glassesOff || !isFinite(optics.f1)) ? mIn1 : (mIn1 - hitY1 / optics.f1);
+
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.1;
+
+          // Tramo Objeto -> Lente 1
+          ctx.beginPath();
+          ctx.moveTo(tipPx.x, tipPx.y);
+          ctx.lineTo(hitPx1.x, hitPx1.y);
+          ctx.stroke();
+          drawRayArrow(tipPx.x, tipPx.y, hitPx1.x, hitPx1.y, color, 0.5);
+
+          if (!optics.hasLens2) {
+            const endPx = extendToCanvasEdge(hitPx1.x, hitPx1.y, 1, -mOut1);
+            ctx.beginPath();
+            ctx.moveTo(hitPx1.x, hitPx1.y);
+            ctx.lineTo(endPx.x, endPx.y);
+            ctx.stroke();
+            drawRayArrow(hitPx1.x, hitPx1.y, endPx.x, endPx.y, color, 0.22);
+
+            // Prolongación virtual hacia la imagen virtual
+            if (state.showVirtual && !optics.inf1 && !optics.isReal1) {
+              const imgPx = worldToCanvas(ox1 + optics.di1, optics.hi1);
+              ctx.setLineDash([5, 5]);
+              ctx.lineWidth = 1.4;
+              ctx.globalAlpha = 0.65;
+              ctx.beginPath();
+              ctx.moveTo(hitPx1.x, hitPx1.y);
+              ctx.lineTo(imgPx.x, imgPx.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.globalAlpha = 1;
+            }
+          } else {
+            // Propagación entre Lente 1 y Lente 2
+            const hitY2 = hitY1 + mOut1 * sep;
+            const hitPx2 = worldToCanvas(ox2, hitY2);
+            ctx.beginPath();
+            ctx.moveTo(hitPx1.x, hitPx1.y);
+            ctx.lineTo(hitPx2.x, hitPx2.y);
+            ctx.stroke();
+
+            const mOut2 = isFinite(optics.f2) ? (mOut1 - hitY2 / optics.f2) : mOut1;
+            const end2Px = extendToCanvasEdge(hitPx2.x, hitPx2.y, 1, -mOut2);
+            ctx.beginPath();
+            ctx.moveTo(hitPx2.x, hitPx2.y);
+            ctx.lineTo(end2Px.x, end2Px.y);
+            ctx.stroke();
+            drawRayArrow(hitPx2.x, hitPx2.y, end2Px.x, end2Px.y, color, 0.25);
+
+            // En telescopio/microscopio, mostrar prolongación virtual de la imagen final si es virtual
+            if (state.showVirtual && !isEye && !optics.inf2 && !optics.isReal2 && isFinite(optics.di2)) {
+              const img2Px = worldToCanvas(ox2 + optics.di2, optics.hi2);
+              ctx.setLineDash([5, 5]);
+              ctx.lineWidth = 1.3;
+              ctx.globalAlpha = 0.55;
+              ctx.beginPath();
+              ctx.moveTo(hitPx2.x, hitPx2.y);
+              ctx.lineTo(img2Px.x, img2Px.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.globalAlpha = 1;
+            }
+          }
+          ctx.restore();
+        }
+
+        // Rayo 1: Paralelo al eje (hitY1 = objY)
+        tracePrincipalRay(objY, pal.ray1);
+        // Rayo 2: Pasa por el centro óptico O1 (hitY1 = 0)
+        tracePrincipalRay(0, pal.ray2);
+        // Rayo 3: Pasa por F1 (hitY1 = objY - (objY / (do1 - f1)) * do1)
+        if (isFinite(optics.f1) && Math.abs(state.objDist - optics.f1) > 0.2) {
+          const hitY3 = objY - (objY / (state.objDist - optics.f1)) * state.objDist;
+          if (Math.abs(hitY3) <= state.maxAperture * 1.35) {
+            tracePrincipalRay(hitY3, pal.ray3);
+          }
+        }
+      }
+
+      // Dibuja flecha de objeto o imagen
+      function drawOpticalArrow(wx, wh, color, label, isVirtual = false, isInteractive = false) {
+        const basePx = worldToCanvas(wx, 0);
+        const tipPx = worldToCanvas(wx, wh);
+        const dy = tipPx.y - basePx.y;
+        const absDy = Math.abs(dy);
+
+        ctx.save();
+        if (isVirtual) ctx.globalAlpha = 0.72;
+
+        ctx.beginPath();
+        if (isVirtual) ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.moveTo(basePx.x, basePx.y);
+        ctx.lineTo(tipPx.x, tipPx.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (absDy > 6) {
+          const dir = dy < 0 ? -1 : 1;
+          const hs = Math.min(12, absDy * 0.45);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(tipPx.x, tipPx.y);
+          ctx.lineTo(tipPx.x - hs * 0.65, tipPx.y - dir * hs);
+          ctx.lineTo(tipPx.x + hs * 0.65, tipPx.y - dir * hs);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        if (isInteractive) {
+          const active = state.hovered === 'obj_tip' || state.dragging === 'obj_tip';
+          ctx.beginPath();
+          ctx.fillStyle = '#ffffff';
+          ctx.arc(tipPx.x, tipPx.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = active ? 2.5 : 1.5;
+          ctx.arc(tipPx.x, tipPx.y, active ? 11 : 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (state.showLabels && label) {
+          ctx.font = '600 11px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = color;
+          ctx.fillText(label, tipPx.x, tipPx.y + (wh >= 0 ? -16 : 20));
+        }
+        ctx.restore();
+      }
+
+      // Puntos cardinales arrastrables: O, F, F', C1, C2
+      function getCardinalPoints(optics) {
+        const ox = state.lens1X;
+        const absF = isFinite(optics.f1) ? Math.abs(optics.f1) : 10;
+        const isConv = !isFinite(optics.f1) || optics.f1 >= 0;
+
+        // Centros de curvatura reales C1 = xV1 + R1, C2 = xV2 + R2 (limitados visualmente para agarre)
+        const r1 = Math.abs(state.c1) > 0.015 ? (1 / state.c1) : (state.c1 >= 0 ? 60 : -60);
+        const r2 = Math.abs(state.c2) > 0.015 ? (1 / state.c2) : (state.c2 >= 0 ? 60 : -60);
+
+        return [
+          {
+            key: 'C1',
+            x: ox - state.thickness / 2 + r1,
+            y: 0,
+            color: '#a78bfa',
+            short: 'C₁',
+            full: `Centro de Curvatura Cara 1 (R₁ = ${Math.abs(state.c1) > 1e-4 ? (1 / state.c1).toFixed(1) : '∞'} cm)`,
+            visible: Math.abs(r1) < 42
+          },
+          {
+            key: 'C2',
+            x: ox + state.thickness / 2 + r2,
+            y: 0,
+            color: '#c084fc',
+            short: 'C₂',
+            full: `Centro de Curvatura Cara 2 (R₂ = ${Math.abs(state.c2) > 1e-4 ? (1 / state.c2).toFixed(1) : '∞'} cm)`,
+            visible: Math.abs(r2) < 42
+          },
+          {
+            key: 'F_left',
+            x: ox - absF,
+            y: 0,
+            color: '#fb7185',
+            short: isConv ? 'F' : "F'",
+            full: isConv ? 'Foco Objeto (F)' : "Foco Imagen Virtual (F')",
+            visible: isFinite(optics.f1) && absF < 42
+          },
+          {
+            key: 'F_right',
+            x: ox + absF,
+            y: 0,
+            color: '#fb7185',
+            short: isConv ? "F'" : 'F',
+            full: isConv ? "Foco Imagen (F')" : 'Foco Objeto Virtual (F)',
+            visible: isFinite(optics.f1) && absF < 42
+          },
+          {
+            key: 'O',
+            x: ox,
+            y: 0,
+            color: '#38bdf8',
+            short: 'O',
+            full: 'Centro Óptico (O) — Arrastra para mover la lente',
+            visible: true
+          }
+        ];
+      }
+
+      function drawCardinals(optics, pal) {
+        const pts = getCardinalPoints(optics);
+        pts.forEach((p) => {
+          if (!p.visible) return;
+          const px = worldToCanvas(p.x, p.y);
+          const active = state.hovered === p.key || state.dragging === p.key;
+
+          ctx.save();
+          if (active) {
+            ctx.beginPath();
+            ctx.fillStyle = p.color + '33';
+            ctx.arc(px.x, px.y, 13, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.fillStyle = active ? p.color : pal.pointBg;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2.2;
+          ctx.arc(px.x, px.y, active ? 7 : 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (state.showLabels) {
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = p.color;
+            ctx.fillText(p.short, px.x, px.y + 12 + (p.key === 'C2' ? 12 : 0));
+          }
+          ctx.restore();
+        });
+      }
+
+      // --- HERRAMIENTAS DE LABORATORIO (PANTALLA, REGLA, TRANSPORTADOR) ---
+
+      function drawProjectionScreen(optics, pal) {
+        if (!state.showScreen) return;
+        const sx = state.screenX;
+        const topPx = worldToCanvas(sx, 11);
+        const botPx = worldToCanvas(sx, -11);
+        const midPx = worldToCanvas(sx, 0);
+
+        // Calcular desenfoque (círculo de confusión) comparado con di1
+        const targetX = state.lens1X + (optics.isReal1 ? optics.di1 : 999);
+        const errCm = Math.abs(sx - targetX);
+        const sharpness = optics.isReal1 ? Math.max(0, Math.round(100 * Math.exp(-errCm * 0.25))) : 0;
+        const blurRadiusPx = Math.min(34, 3 + errCm * 2.8);
+
+        ctx.save();
+        // Soporte vertical de pantalla
+        ctx.strokeStyle = state.hovered === 'screen' || state.dragging === 'screen' ? '#38bdf8' : '#94a3b8';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(topPx.x, topPx.y);
+        ctx.lineTo(botPx.x, botPx.y);
+        ctx.stroke();
+
+        // Mancha luminosa proyectada en la posición vertical del rayo central
+        const rayYAtScreen = optics.isReal1 && Math.abs(optics.di1) > 0.1
+          ? optics.hi1 * ((sx - state.lens1X) / optics.di1)
+          : 0;
+        const spotPx = worldToCanvas(sx, Math.max(-10, Math.min(10, rayYAtScreen)));
+
+        const spotGrad = ctx.createRadialGradient(spotPx.x, spotPx.y, 1, spotPx.x, spotPx.y, blurRadiusPx);
+        spotGrad.addColorStop(0, sharpness > 80 ? 'rgba(52, 211, 153, 0.95)' : 'rgba(251, 191, 36, 0.7)');
+        spotGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = spotGrad;
+        ctx.beginPath();
+        ctx.arc(spotPx.x, spotPx.y, blurRadiusPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Etiqueta flotante de nitidez
+        ctx.fillStyle = state.theme === 'light' ? '#0f172a' : '#f8fafc';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Pantalla: ${sharpness}% nitidez`, topPx.x, topPx.y - 12);
+        ctx.restore();
+      }
+
+      function drawVirtualRuler() {
+        if (!state.showRuler) return;
+        const s = getPxPerCm();
+        const origin = worldToCanvas(state.ruler.x, state.ruler.y);
+        const wPx = state.ruler.length * s;
+        const hPx = 32;
+
+        ctx.save();
+        ctx.translate(origin.x, origin.y);
+        ctx.fillStyle = state.theme === 'light' ? 'rgba(254, 243, 199, 0.92)' : 'rgba(30, 41, 59, 0.92)';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, wPx, hPx, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = state.theme === 'light' ? '#78350f' : '#fcd34d';
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+
+        for (let cm = 0; cm <= state.ruler.length; cm++) {
+          const x = cm * s;
+          const isMaj = cm % 5 === 0;
+          ctx.beginPath();
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = isMaj ? 1.3 : 0.8;
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, isMaj ? 12 : 7);
+          ctx.stroke();
+          if (isMaj) {
+            ctx.fillText(`${cm}`, x, 23);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawVirtualProtractor() {
+        if (!state.showProtractor) return;
+        const s = getPxPerCm();
+        const c = worldToCanvas(state.protractor.x, state.protractor.y);
+        const r = state.protractor.radius * s;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#38bdf8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let deg = 0; deg < 360; deg += 15) {
+          const rad = (deg * Math.PI) / 180;
+          const inner = deg % 45 === 0 ? r - 10 : r - 6;
+          ctx.beginPath();
+          ctx.moveTo(c.x + Math.cos(rad) * inner, c.y - Math.sin(rad) * inner);
+          ctx.lineTo(c.x + Math.cos(rad) * r, c.y - Math.sin(rad) * r);
+          ctx.stroke();
+
+          if (deg % 30 === 0) {
+            const labelDeg = deg > 180 ? 360 - deg : deg;
+            ctx.fillText(`${labelDeg}°`, c.x + Math.cos(rad) * (r - 20), c.y - Math.sin(rad) * (r - 20));
+          }
+        }
+        ctx.restore();
+      }
+
+      // --- ACTUALIZACIÓN DE TELEMETRÍA Y ECUACIONES PASO A PASO ---
+
+      function updateUI(optics) {
+        // Telemetría compacta
+        ui.valF.textContent = isFinite(optics.f1) ? `${optics.f1 >= 0 ? '+' : ''}${optics.f1.toFixed(1)}` : '∞';
+        ui.valDo.textContent = `${optics.do1.toFixed(1)}`;
+
+        const activeDi = optics.hasLens2 ? optics.di2 : optics.di1;
+        const activeMag = optics.hasLens2 ? optics.totalMag : optics.m1;
+        const activeReal = optics.hasLens2 ? optics.isReal2 : optics.isReal1;
+        const activeInf = optics.hasLens2 ? optics.inf2 : optics.inf1;
+
+        if (activeInf || !isFinite(activeDi)) {
+          ui.valDi.textContent = '∞';
+          ui.valMag.textContent = '∞';
+          ui.badgeImageType.textContent = 'En el Infinito (∞)';
+          ui.statExplanation.textContent = 'Los rayos emergen paralelos entre sí y no forman imagen a distancia finita.';
+        } else {
+          ui.valDi.textContent = `${activeDi >= 0 ? '+' : ''}${activeDi.toFixed(1)}`;
+          ui.valMag.textContent = `${activeMag >= 0 ? '+' : ''}${activeMag.toFixed(2)}×`;
+          const nature = activeReal ? 'Real' : 'Virtual';
+          const orient = activeMag >= 0 ? 'Derecha' : 'Invertida';
+          ui.badgeImageType.textContent = `${nature} · ${orient}`;
+          ui.statExplanation.textContent = `Imagen ${nature.toLowerCase()}, ${orient.toLowerCase()} a ${Math.abs(activeDi).toFixed(1)} cm de la última lente (aumento ${Math.abs(activeMag).toFixed(2)}×).`;
+        }
+
+        // Estado específico de Retina en modo Ojo Humano
+        if (state.systemMode.startsWith('eye-')) {
+          const err = optics.di2 - state.eyeRetinaDist;
+          if (Math.abs(err) < 0.7) {
+            ui.eyeRetinaStatus.textContent = '✓ Enfoque nítido exactamente sobre la retina';
+            ui.eyeRetinaStatus.className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+          } else if (err < 0) {
+            ui.eyeRetinaStatus.textContent = `⚠ Miopía: el foco cae ${Math.abs(err).toFixed(1)} cm antes de la retina`;
+            ui.eyeRetinaStatus.className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30';
+          } else {
+            ui.eyeRetinaStatus.textContent = `⚠ Hipermetropía: el foco cae ${err.toFixed(1)} cm detrás de la retina`;
+            ui.eyeRetinaStatus.className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30';
+          }
+        }
+
+        // Sincronizar sliders y etiquetas
+        ui.sliderNl.value = state.nLens.toFixed(2);
+        ui.labelNl.textContent = state.nLens.toFixed(3);
+        const nRel = state.nLens / state.nMedium;
+        ui.valNrel.textContent = nRel.toFixed(3);
+
+        ui.sliderDo.value = Math.min(45, state.objDist).toFixed(1);
+        ui.labelDo.textContent = `${state.objDist.toFixed(1)} cm`;
+
+        ui.sliderAperture.value = state.aperturePct;
+        const fNum = isFinite(optics.f1) ? (Math.abs(optics.f1) / (2 * state.maxAperture * (state.aperturePct / 100))).toFixed(1) : '∞';
+        ui.labelAperture.textContent = `${state.aperturePct}% (f/${fNum})`;
+
+        ui.sliderC1.value = state.c1.toFixed(3);
+        ui.sliderC2.value = state.c2.toFixed(3);
+        const r1Str = Math.abs(state.c1) > 1e-4 ? `${(1 / state.c1) >= 0 ? '+' : ''}${(1 / state.c1).toFixed(1)} cm` : '∞ (Plana)';
+        const r2Str = Math.abs(state.c2) > 1e-4 ? `${(1 / state.c2) >= 0 ? '+' : ''}${(1 / state.c2).toFixed(1)} cm` : '∞ (Plana)';
+        ui.labelR1.textContent = `R₁ = ${r1Str}`;
+        ui.labelR2.textContent = `R₂ = ${r2Str}`;
+        ui.badgeLensShape.textContent = getLensShapeName(state.c1, state.c2);
+
+        ui.sliderThickness.value = state.thickness.toFixed(1);
+        ui.labelThickness.textContent = `${state.thickness.toFixed(1)} cm`;
+
+        // Ecuaciones Paso a Paso en vivo
+        const invF = isFinite(optics.f1) ? (1 / optics.f1) : 0;
+        ui.eqStep1.innerHTML =
+          `1/f = (${nRel.toFixed(3)} − 1) · (${state.c1.toFixed(3)} − (${state.c2.toFixed(3)}))<br>` +
+          `1/f = ${(nRel - 1).toFixed(3)} · ${(state.c1 - state.c2).toFixed(3)} = <span class="text-cyan-400 font-bold">${invF.toFixed(4)} cm⁻¹</span><br>` +
+          `<b>f = ${isFinite(optics.f1) ? optics.f1.toFixed(2) + ' cm' : '∞'}</b>`;
+
+        const invDo = 1 / optics.do1;
+        const invDi = invF - invDo;
+        ui.eqStep2.innerHTML =
+          `1/dᵢ = 1/(${isFinite(optics.f1) ? optics.f1.toFixed(1) : '∞'}) − 1/(${optics.do1.toFixed(1)})<br>` +
+          `1/dᵢ = ${invF.toFixed(4)} − ${invDo.toFixed(4)} = ${invDi.toFixed(4)} cm⁻¹<br>` +
+          `<b class="text-emerald-400">dᵢ = ${isFinite(optics.di1) && !optics.inf1 ? optics.di1.toFixed(2) + ' cm' : '∞'}</b>`;
+
+        const powerD = isFinite(optics.f1) ? (100 / optics.f1) : 0;
+        ui.eqStep3.innerHTML =
+          `m = −(${isFinite(optics.di1) ? optics.di1.toFixed(1) : '∞'}) / ${optics.do1.toFixed(1)} = <b class="text-amber-400">${isFinite(optics.m1) ? optics.m1.toFixed(2) + '×' : '∞'}</b><br>` +
+          `Potencia P = 100 / f = <b>${powerD >= 0 ? '+' : ''}${powerD.toFixed(2)} Dioptrías</b>`;
+      }
+
+      // Bucle principal de dibujo
+      function render() {
+        const pal = getPalette();
+        const optics = computeSystemOptics();
+
+        drawGridAndAxis(pal);
+        drawAllRays(optics, pal);
+
+        // Dibujar Lente 1
+        const isEye = state.systemMode.startsWith('eye-');
+        if (!isEye || state.eyeGlassesActive) {
+          drawCustomLens(
+            state.lens1X,
+            state.c1,
+            state.c2,
+            state.thickness,
+            state.maxAperture,
+            pal,
+            isEye ? 'Lente Correctora' : 'Lente 1'
+          );
+        }
+
+        drawApertureBlades(pal);
+
+        // Dibujar Lente 2 o Anatomía Ocular
+        if (isEye) {
+          drawEyeAnatomy(pal);
+        } else if (optics.hasLens2) {
+          const c2Lens = 1 / (2 * (1.52 - 1) * state.f2);
+          drawCustomLens(
+            state.lens1X + state.lens2Sep,
+            c2Lens,
+            -c2Lens,
+            1.8,
+            12.0,
+            pal,
+            'Lente 2 (Ocular)'
+          );
+        }
+
+        // Dibujar Imagen Intermedia (Lente 1)
+        if (!optics.inf1 && isFinite(optics.di1) && Math.abs(optics.di1) < 200) {
+          const img1X = state.lens1X + optics.di1;
+          drawOpticalArrow(
+            img1X,
+            optics.hi1,
+            optics.isReal1 ? '#10b981' : '#38bdf8',
+            optics.hasLens2 ? 'Img. Intermedia' : (optics.isReal1 ? 'Imagen Real' : 'Imagen Virtual'),
+            !optics.isReal1,
+            false
+          );
+        }
+
+        // Dibujar Imagen Final (si hay 2 lentes y no es ojo)
+        if (optics.hasLens2 && !isEye && !optics.inf2 && isFinite(optics.di2) && Math.abs(optics.di2) < 220) {
+          const img2X = state.lens1X + state.lens2Sep + optics.di2;
+          drawOpticalArrow(
+            img2X,
+            optics.hi2,
+            optics.isReal2 ? '#10b981' : '#a855f7',
+            optics.isReal2 ? 'Imagen Final Real' : 'Imagen Final Virtual',
+            !optics.isReal2,
+            false
+          );
+        }
+
+        // Dibujar Objeto Luminoso
+        drawOpticalArrow(state.lens1X - state.objDist, state.objHeight, '#f59e0b', 'Objeto', false, true);
+
+        // Puntos Cardinales y Herramientas
+        if (!isEye) drawCardinals(optics, pal);
+        drawProjectionScreen(optics, pal);
+        drawVirtualRuler();
+        drawVirtualProtractor();
+
+        updateUI(optics);
+      }
+
+      // --- GESTIÓN DE INTERACCIÓN EN EL LIENZO ---
+
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function hitTest(px, py) {
+        const optics = computeSystemOptics();
+        const hitR = 17;
+
+        // 1. Punta del Objeto
+        const tipPx = worldToCanvas(state.lens1X - state.objDist, state.objHeight);
+        if (Math.hypot(px - tipPx.x, py - tipPx.y) <= hitR) {
+          return { key: 'obj_tip', label: 'Objeto (Posición y Altura)' };
+        }
+
+        // 2. Pantalla de proyección
+        if (state.showScreen) {
+          const scrPx = worldToCanvas(state.screenX, 0);
+          if (Math.abs(px - scrPx.x) <= 12 && Math.abs(py - scrPx.y) <= 11 * getPxPerCm()) {
+            return { key: 'screen', label: 'Pantalla de Proyección' };
+          }
+        }
+
+        // 3. Puntos cardinales O, F, F', C1, C2
+        if (!state.systemMode.startsWith('eye-')) {
+          const cards = getCardinalPoints(optics);
+          for (const c of cards) {
+            if (!c.visible) continue;
+            const cPx = worldToCanvas(c.x, c.y);
+            if (Math.hypot(px - cPx.x, py - cPx.y) <= hitR) {
+              return { key: c.key, label: c.full };
+            }
+          }
+        }
+
+        // 4. Herramientas Regla y Transportador
+        if (state.showProtractor) {
+          const pPx = worldToCanvas(state.protractor.x, state.protractor.y);
+          if (Math.hypot(px - pPx.x, py - pPx.y) <= state.protractor.radius * getPxPerCm()) {
+            return { key: 'protractor', label: 'Transportador de Ángulos' };
+          }
+        }
+        if (state.showRuler) {
+          const rPx = worldToCanvas(state.ruler.x, state.ruler.y);
+          if (px >= rPx.x && px <= rPx.x + state.ruler.length * getPxPerCm() && py >= rPx.y && py <= rPx.y + 32) {
+            return { key: 'ruler', label: 'Regla Graduada (cm)' };
+          }
+        }
+
+        return null;
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        const pos = getPointerPos(e);
+        const world = canvasToWorld(pos.x, pos.y);
+        const hit = hitTest(pos.x, pos.y);
+        if (hit) {
+          state.dragging = hit.key;
+          if (hit.key === 'ruler') {
+            state.dragOffset = { x: world.x - state.ruler.x, y: world.y - state.ruler.y };
+          } else if (hit.key === 'protractor') {
+            state.dragOffset = { x: world.x - state.protractor.x, y: world.y - state.protractor.y };
+          }
+          canvas.style.cursor = 'grabbing';
+          render();
+        } else {
+          // Pan suave del lienzo si se arrastra el fondo vacío
+          state.dragging = 'pan';
+          state.dragOffset = { x: pos.x, y: pos.y };
+          canvas.style.cursor = 'move';
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const pos = getPointerPos(e);
+        const world = canvasToWorld(pos.x, pos.y);
+
+        if (state.dragging) {
+          const nRel = state.nLens / state.nMedium;
+          switch (state.dragging) {
+            case 'pan': {
+              const s = getPxPerCm();
+              state.panX += (pos.x - state.dragOffset.x) / s;
+              state.panY -= (pos.y - state.dragOffset.y) / s;
+              state.dragOffset = { x: pos.x, y: pos.y };
+              break;
+            }
+            case 'O':
+              state.lens1X = Math.max(-25, Math.min(25, Math.round(world.x * 2) / 2));
+              break;
+            case 'obj_tip':
+              state.objDist = Math.max(0.5, Math.min(55, Math.round((state.lens1X - world.x) * 2) / 2));
+              state.objHeight = Math.max(-12, Math.min(12, Math.round(world.y * 2) / 2));
+              if (Math.abs(state.objHeight) < 0.4) state.objHeight = 0.5;
+              break;
+            case 'F_left':
+            case 'F_right': {
+              const newAbsF = Math.max(3.5, Math.min(26, Math.abs(world.x - state.lens1X)));
+              const sign = computeFocalLength() >= 0 ? 1 : -1;
+              const cSymmetric = (sign / newAbsF) / (2 * (nRel - 1));
+              state.c1 = Math.max(-0.18, Math.min(0.18, cSymmetric));
+              state.c2 = -state.c1;
+              break;
+            }
+            case 'C1': {
+              const r1 = world.x - (state.lens1X - state.thickness / 2);
+              if (Math.abs(r1) > 4.5) {
+                state.c1 = Math.max(-0.18, Math.min(0.18, 1 / r1));
+              }
+              break;
+            }
+            case 'C2': {
+              const r2 = world.x - (state.lens1X + state.thickness / 2);
+              if (Math.abs(r2) > 4.5) {
+                state.c2 = Math.max(-0.18, Math.min(0.18, 1 / r2));
+              }
+              break;
+            }
+            case 'screen':
+              state.screenX = Math.max(state.lens1X + 1, Math.min(48, Math.round(world.x * 2) / 2));
+              break;
+            case 'ruler':
+              state.ruler.x = world.x - state.dragOffset.x;
+              state.ruler.y = world.y - state.dragOffset.y;
+              break;
+            case 'protractor':
+              state.protractor.x = world.x - state.dragOffset.x;
+              state.protractor.y = world.y - state.dragOffset.y;
+              break;
+          }
+          render();
+          return;
+        }
+
+        const hit = hitTest(pos.x, pos.y);
+        const prev = state.hovered;
+        state.hovered = hit ? hit.key : null;
+        if (hit) {
+          canvas.style.cursor = 'grab';
+          hoverBadge.textContent = hit.label;
+          hoverBadge.classList.remove('hidden');
+        } else {
+          canvas.style.cursor = 'default';
+          hoverBadge.classList.add('hidden');
+        }
+        if (prev !== state.hovered) render();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.dragging) {
+          state.dragging = null;
+          canvas.style.cursor = 'default';
+          render();
+        }
+      });
+
+      // Soporte táctil equivalente
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const pos = getPointerPos(e);
+          const world = canvasToWorld(pos.x, pos.y);
+          const hit = hitTest(pos.x, pos.y);
+          if (hit) {
+            e.preventDefault();
+            state.dragging = hit.key;
+            state.dragOffset = { x: world.x - (hit.key === 'ruler' ? state.ruler.x : state.protractor.x), y: world.y - (hit.key === 'ruler' ? state.ruler.y : state.protractor.y) };
+          }
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (state.dragging && e.touches.length === 1) {
+          e.preventDefault();
+          const evt = new MouseEvent('mousemove', { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+          window.dispatchEvent(evt);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', () => { state.dragging = null; });
+
+      // Zoom con rueda del ratón
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.zoom = Math.max(0.55, Math.min(2.2, state.zoom * factor));
+        ui.labelZoom.textContent = `${Math.round(state.zoom * 100)}%`;
+        render();
+      }, { passive: false });
+
+      // --- PRESETS DE SISTEMAS ÓPTICOS Y CHIPS CONTEXTUALES ---
+
+      function renderContextChips() {
+        const isEye = state.systemMode.startsWith('eye-');
+        if (isEye) {
+          ui.contextChips.innerHTML = `
+            <span class="text-[10px] font-bold uppercase text-cyan-400 px-2">Ojo:</span>
+            <button data-eye="eye-normal" class="chip-btn px-2.5 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">Normal</button>
+            <button data-eye="eye-myopia" class="chip-btn px-2.5 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">Miopía (−)</button>
+            <button data-eye="eye-hyperopia" class="chip-btn px-2.5 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">Hipermetropía (+)</button>
+          `;
+          ui.contextChips.querySelectorAll('[data-eye]').forEach((b) => {
+            b.addEventListener('click', () => {
+              ui.selectSystem.value = b.dataset.eye;
+              applySystemPreset(b.dataset.eye);
+            });
+          });
+        } else {
+          ui.contextChips.innerHTML = `
+            <span class="text-[10px] font-bold uppercase text-muted-theme px-1.5">Casos:</span>
+            <button data-case="beyond-c" class="chip-btn px-2 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">dₒ &gt; 2F</button>
+            <button data-case="at-c" class="chip-btn px-2 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">dₒ = 2F</button>
+            <button data-case="between" class="chip-btn px-2 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">F &lt; dₒ &lt; 2F</button>
+            <button data-case="at-f" class="chip-btn px-2 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">dₒ = F</button>
+            <button data-case="lupa" class="chip-btn px-2 py-1 rounded-lg text-[11px] font-medium hover:bg-cyan-500/20 transition">Lupa (dₒ &lt; F)</button>
+          `;
+          ui.contextChips.querySelectorAll('[data-case]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const f = Math.abs(computeFocalLength());
+              if (!isFinite(f)) return;
+              const c = b.dataset.case;
+              if (c === 'beyond-c') state.objDist = Math.round(f * 2.6 * 2) / 2;
+              if (c === 'at-c') state.objDist = Math.round(f * 2.0 * 2) / 2;
+              if (c === 'between') state.objDist = Math.round(f * 1.45 * 2) / 2;
+              if (c === 'at-f') state.objDist = Math.round(f * 2) / 2;
+              if (c === 'lupa') state.objDist = Math.round(f * 0.55 * 2) / 2;
+              render();
+            });
+          });
+        }
+      }
+
+      function applySystemPreset(mode) {
+        state.systemMode = mode;
+        state.lens1X = mode === 'single' ? 0 : -6;
+        state.panX = 0;
+        state.panY = 0;
+
+        ui.eyeBox.classList.add('hidden');
+        ui.lens2Box.classList.add('hidden');
+
+        if (mode === 'single') {
+          state.c1 = 0.096;
+          state.c2 = -0.096;
+          state.objDist = 26.0;
+          state.objHeight = 5.5;
+        } else if (mode === 'eye-normal') {
+          ui.eyeBox.classList.remove('hidden');
+          state.eyeGlassesActive = false;
+          ui.toggleEyeGlasses.checked = false;
+          state.eyeFocal = 12.2;
+          ui.sliderEyeFocal.value = 12.2;
+          ui.labelEyeFocal.textContent = '12.2 cm';
+          state.objDist = 36.0;
+          state.objHeight = 6.0;
+        } else if (mode === 'eye-myopia') {
+          ui.eyeBox.classList.remove('hidden');
+          state.eyeGlassesActive = true;
+          ui.toggleEyeGlasses.checked = true;
+          // Cristalino demasiado potente -> enfoca antes de la retina; lente divergente lo corrige
+          state.eyeFocal = 10.2;
+          ui.sliderEyeFocal.value = 10.2;
+          ui.labelEyeFocal.textContent = '10.2 cm';
+          state.c1 = -0.028;
+          state.c2 = 0.028;
+          state.objDist = 36.0;
+          state.objHeight = 6.0;
+        } else if (mode === 'eye-hyperopia') {
+          ui.eyeBox.classList.remove('hidden');
+          state.eyeGlassesActive = true;
+          ui.toggleEyeGlasses.checked = true;
+          // Cristalino débil -> enfoca detrás de la retina; lente convergente lo corrige
+          state.eyeFocal = 14.8;
+          ui.sliderEyeFocal.value = 14.8;
+          ui.labelEyeFocal.textContent = '14.8 cm';
+          state.c1 = 0.024;
+          state.c2 = -0.024;
+          state.objDist = 36.0;
+          state.objHeight = 6.0;
+        } else if (mode === 'telescope') {
+          ui.lens2Box.classList.remove('hidden');
+          state.c1 = 0.055; // Objetivo focal larga (~17.5 cm)
+          state.c2 = -0.055;
+          state.f2 = 5.5;   // Ocular focal corta
+          state.lens2Sep = 23.0;
+          state.objDist = 42.0;
+          state.objHeight = 5.0;
+          ui.sliderLensSep.value = 23.0;
+          ui.labelLensSep.textContent = '23.0 cm';
+          ui.sliderF2.value = 5.5;
+          ui.labelF2.textContent = '+5.5 cm';
+        } else if (mode === 'microscope') {
+          ui.lens2Box.classList.remove('hidden');
+          state.c1 = 0.14;  // Objetivo focal corta (~6.8 cm)
+          state.c2 = -0.14;
+          state.f2 = 7.5;   // Ocular
+          state.lens2Sep = 24.0;
+          state.objDist = 9.5;
+          state.objHeight = 2.2;
+          ui.sliderLensSep.value = 24.0;
+          ui.labelLensSep.textContent = '24.0 cm';
+          ui.sliderF2.value = 7.5;
+          ui.labelF2.textContent = '+7.5 cm';
+        }
+
+        renderContextChips();
+        render();
+      }
+
+      // --- EVENTOS DE CONTROLES UI ---
+
+      ui.selectSystem.addEventListener('change', (e) => applySystemPreset(e.target.value));
+
+      ui.btnIdeal.addEventListener('click', () => {
+        state.physicsMode = 'ideal';
+        ui.btnIdeal.className = 'px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold shadow-sm transition';
+        ui.btnSnell.className = 'px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition';
+        ui.badgeEngine.textContent = 'Lente Delgada (Ideal)';
+        render();
+      });
+
+      ui.btnSnell.addEventListener('click', () => {
+        state.physicsMode = 'snell';
+        ui.btnSnell.className = 'px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold shadow-sm transition';
+        ui.btnIdeal.className = 'px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition';
+        ui.badgeEngine.textContent = 'Trazado Exacto Ley de Snell';
+        render();
+      });
+
+      ui.btnDispersion.addEventListener('click', () => {
+        state.dispersion = !state.dispersion;
+        if (state.dispersion) {
+          ui.dotLight.className = 'w-2.5 h-2.5 rounded-full bg-gradient-to-r from-rose-500 via-emerald-400 to-blue-500';
+          ui.labelLight.textContent = 'Luz Blanca';
+          ui.legendMono.classList.add('hidden');
+          ui.legendRgb.classList.remove('hidden');
+          ui.legendRgb.classList.add('flex');
+        } else {
+          ui.dotLight.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]';
+          ui.labelLight.textContent = 'Luz Mono';
+          ui.legendRgb.classList.add('hidden');
+          ui.legendRgb.classList.remove('flex');
+          ui.legendMono.classList.remove('hidden');
+        }
+        render();
+      });
+
+      // Herramientas
+      function toggleToolBtn(btn, active) {
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-bold shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-muted-theme hover:text-cyan-400 transition';
+      }
+      ui.toolScreen.addEventListener('click', () => {
+        state.showScreen = !state.showScreen;
+        const opt = computeSystemOptics();
+        if (state.showScreen && opt.isReal1 && isFinite(opt.di1)) {
+          state.screenX = state.lens1X + opt.di1;
+        }
+        toggleToolBtn(ui.toolScreen, state.showScreen);
+        render();
+      });
+      ui.toolRuler.addEventListener('click', () => {
+        state.showRuler = !state.showRuler;
+        toggleToolBtn(ui.toolRuler, state.showRuler);
+        render();
+      });
+      ui.toolProtractor.addEventListener('click', () => {
+        state.showProtractor = !state.showProtractor;
+        toggleToolBtn(ui.toolProtractor, state.showProtractor);
+        render();
+      });
+
+      // Tema Oscuro / Pizarra Blanca
+      ui.btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.body.classList.toggle('theme-light', state.theme === 'light');
+        ui.iconSun.classList.toggle('hidden', state.theme === 'light');
+        ui.iconMoon.classList.toggle('hidden', state.theme === 'dark');
+        render();
+      });
+
+      ui.btnSidebar?.addEventListener('click', () => {
+        ui.sidebar.classList.toggle('hidden');
+        resizeCanvas();
+      });
+
+      // Pestañas del panel lateral
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('active');
+            b.classList.add('text-muted-theme');
+          });
+          btn.classList.add('active');
+          btn.classList.remove('text-muted-theme');
+
+          document.querySelectorAll('.tab-content').forEach((c) => c.classList.add('hidden'));
+          const target = document.getElementById(btn.dataset.tab);
+          if (target) target.classList.remove('hidden');
+        });
+      });
+
+      // Botones rápidos de formas ópticas
+      document.querySelectorAll('.shape-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const shape = btn.dataset.shape;
+          if (shape === 'biconvex') { state.c1 = 0.096; state.c2 = -0.096; }
+          if (shape === 'planoconvex') { state.c1 = 0.14; state.c2 = 0; }
+          if (shape === 'meniscus-conv') { state.c1 = 0.14; state.c2 = 0.05; }
+          if (shape === 'biconcave') { state.c1 = -0.096; state.c2 = 0.096; }
+          if (shape === 'planoconcave') { state.c1 = -0.14; state.c2 = 0; }
+          if (shape === 'meniscus-div') { state.c1 = -0.14; state.c2 = -0.05; }
+          render();
+        });
+      });
+
+      // Sliders físicos y geométricos
+      ui.selectMaterial.addEventListener('change', (e) => {
+        if (e.target.value !== 'custom') {
+          state.nLens = parseFloat(e.target.value);
+          render();
+        }
+      });
+      ui.selectMedium.addEventListener('change', (e) => {
+        state.nMedium = parseFloat(e.target.value);
+        render();
+      });
+      ui.sliderNl.addEventListener('input', (e) => {
+        state.nLens = parseFloat(e.target.value);
+        ui.selectMaterial.value = 'custom';
+        render();
+      });
+      ui.sliderDo.addEventListener('input', (e) => {
+        state.objDist = parseFloat(e.target.value);
+        render();
+      });
+      ui.sliderAperture.addEventListener('input', (e) => {
+        state.aperturePct = parseInt(e.target.value, 10);
+        render();
+      });
+      ui.sliderC1.addEventListener('input', (e) => {
+        state.c1 = parseFloat(e.target.value);
+        render();
+      });
+      ui.sliderC2.addEventListener('input', (e) => {
+        state.c2 = parseFloat(e.target.value);
+        render();
+      });
+      ui.sliderThickness.addEventListener('input', (e) => {
+        state.thickness = parseFloat(e.target.value);
+        render();
+      });
+
+      // Controles Ojo y Segunda Lente
+      ui.toggleEyeGlasses.addEventListener('change', (e) => {
+        state.eyeGlassesActive = e.target.checked;
+        render();
+      });
+      ui.sliderEyeFocal.addEventListener('input', (e) => {
+        state.eyeFocal = parseFloat(e.target.value);
+        ui.labelEyeFocal.textContent = `${state.eyeFocal.toFixed(1)} cm`;
+        render();
+      });
+      ui.sliderLensSep.addEventListener('input', (e) => {
+        state.lens2Sep = parseFloat(e.target.value);
+        ui.labelLensSep.textContent = `${state.lens2Sep.toFixed(1)} cm`;
+        render();
+      });
+      ui.sliderF2.addEventListener('input', (e) => {
+        state.f2 = parseFloat(e.target.value);
+        ui.labelF2.textContent = `${state.f2 >= 0 ? '+' : ''}${state.f2.toFixed(1)} cm`;
+        render();
+      });
+
+      // Checkboxes capas
+      $('toggle-principal').addEventListener('change', (e) => { state.showPrincipal = e.target.checked; render(); });
+      $('toggle-beam').addEventListener('change', (e) => { state.showBeam = e.target.checked; render(); });
+      $('toggle-virtual').addEventListener('change', (e) => { state.showVirtual = e.target.checked; render(); });
+      $('toggle-grid').addEventListener('change', (e) => { state.showGrid = e.target.checked; render(); });
+      $('toggle-labels').addEventListener('change', (e) => { state.showLabels = e.target.checked; render(); });
+
+      // Cámara
+      ui.btnZoomIn.addEventListener('click', () => {
+        state.zoom = Math.min(2.2, state.zoom * 1.15);
+        ui.labelZoom.textContent = `${Math.round(state.zoom * 100)}%`;
+        render();
+      });
+      ui.btnZoomOut.addEventListener('click', () => {
+        state.zoom = Math.max(0.55, state.zoom / 1.15);
+        ui.labelZoom.textContent = `${Math.round(state.zoom * 100)}%`;
+        render();
+      });
+      ui.btnResetView.addEventListener('click', () => {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        ui.labelZoom.textContent = '100%';
+        render();
+      });
+
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCm = rect.width < 640 ? 44 : 68;
+        state.basePxPerCm = Math.max(9, Math.min(21, rect.width / targetCm));
+        render();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        renderContextChips();
+        resizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
